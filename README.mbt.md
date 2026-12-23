@@ -10,16 +10,16 @@
       <img src="https://img.shields.io/github/actions/workflow/status/wqbcs/moon_collections/ci.yml?branch=main&label=CI&logo=github" alt="CI"/>
     </a>
     <a href="https://mooncakes.io/docs/wqbcs/moon_collections">
-      <img src="https://img.shields.io/badge/mooncakes-v0.2.4-8A2BE2" alt="mooncakes"/>
+      <img src="https://img.shields.io/badge/mooncakes-v0.3.0-8A2BE2" alt="mooncakes"/>
     </a>
-    <img src="https://img.shields.io/badge/tests-316_✓-brightgreen" alt="316 tests"/>
+    <img src="https://img.shields.io/badge/tests-349_✓-brightgreen" alt="349 tests"/>
     <img src="https://img.shields.io/badge/backends-4_✓-brightgreen" alt="4 backends"/>
     <img src="https://img.shields.io/badge/warnings-0_✓-success" alt="zero warnings"/>
     <img src="https://img.shields.io/badge/MoonBit-%E2%89%A50.10.3-blueviolet" alt="MoonBit ≥0.10.3"/>
     <img src="https://img.shields.io/badge/license-Apache_2.0-green" alt="Apache 2.0"/>
-    <img src="https://img.shields.io/badge/LOC-4,890-blue" alt="4,890 LOC"/>
-    <img src="https://img.shields.io/badge/structures-12-important" alt="12 structures"/>
-    <img src="https://img.shields.io/badge/coverage-1,264_runs-success" alt="1244 runs"/>
+    <img src="https://img.shields.io/badge/LOC-5,211-blue" alt="5,211 LOC"/>
+    <img src="https://img.shields.io/badge/structures-13-important" alt="13 structures"/>
+    <img src="https://img.shields.io/badge/coverage-1,396_runs-success" alt="1,396 runs"/>
     <img src="https://img.shields.io/badge/audit-passing-success" alt="adversarial audit"/>
   </p>
 
@@ -36,13 +36,15 @@
 
 ---
 
-## 🆕 What's New — v0.2.4
+## 🆕 What's New — v0.3.0
 
-> **对抗性审查（Adversarial Code Review）完成**：对全部 15 个包进行了深度安全审查，
-> 修复 2 个 Bug（负值位移 UB、空集保护缺失），确认指纹缓存一致性全覆盖。
+> **第 13 种结构 `SortedSet` 上线**：按键升序的集合，补齐 `SortedMap` 的集合侧对称缺口。
+> 规范序即键序，因此**相同内容、任意插入顺序 → 同一指纹**，首次让"集合内容寻址"成立。
+> 设计先行：见 [`docs/design/ADR-0001-sorted-set.md`](./docs/design/ADR-0001-sorted-set.md)。
 
 | 版本 | 亮点 | 验证 |
 |:----:|------|:----:|
+| **v0.3.0** | SortedSet（13 种结构）、确定性规范、文档体系 | `moon check --deny-warn` ✅ • 349 测试全部通过 ✅ |
 | **v0.2.4** | 对抗性审查 Bug 修复、回归测试 | `moon check --deny-warn` ✅ • 316 测试全部通过 ✅ |
 | **v0.2.3** | 7 项性能优化（块级跳过、O(n²)→O(n)） | `moon check --deny-warn` ✅ • 315 测试全部通过 ✅ |
 
@@ -64,8 +66,8 @@
 │       相同输入 → 相同输出 → 相同指纹 → 永远不变                   │
 │       Same Input → Same Output → Same Fingerprint → ALWAYS       │
 │                                                                  │
-│   📦 交付物：12 种数据结构 · 2 个开放特征 · 316 个测试           │
-│          4 后端全覆盖 · 4,890 行源码 · 零警告 · CI/CD 完备        │
+│   📦 交付物：13 种数据结构 · 2 个开放特征 · 349 个测试           │
+│          4 后端全覆盖 · 5,211 行源码 · 零警告 · CI/CD 完备        │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -85,7 +87,7 @@
 | `remove()` 行为 | 🔄 swap-with-last（破坏顺序） | ✅ **shift_remove**（保持顺序） | 审计日志完整性 |
 | WASM 安全性 | 💥 `get()` 可能 trap | ✅ 返回 `Option`（零 trap） | 安全第一 |
 | 跨节点验证 | ❌ 无法实现 | ✅ `ordered_eq()` 位置感知相等性 | 共识协议 |
-| 测试确定性 | ❌ 无法写顺序无关断言 | ✅ **316 测试 × 4 后端全部一致** | CI 可靠性 |
+| 测试确定性 | ❌ 无法写顺序无关断言 | ✅ **349 测试 × 4 后端全部一致** | CI 可靠性 |
 | 缓存验证 | ❌ 没有指纹机制 | ✅ **惰性 FNV-1a 指纹 O(1) 缓存** | 缓存失效判断 |
 
 > **这不是性能问题——这是正确性问题。** 不确定性破坏分布式共识、可重现构建、序列化一致性、审计日志完整性和跨平台验证。我们在集合层解决它。
@@ -109,11 +111,11 @@
 ## 📦 快速数据
 
 ```
-📚  12 种数据结构              🔬  316 个测试用例
+📚  13 种数据结构              🔬  349 个测试用例
 🔗  2 个开放特征（open trait）  🖥️  4 个后端全覆盖
 🧬  FNV-1a 指纹算法             🌐  WASM / WASM-GC / JS / Native
-⚡  惰性缓存 O(1) 访问           📏  4,890 行 MoonBit 源码
-🚫  0 警告（--deny-warn）        🎯  1,264 次运行全部通过
+⚡  惰性缓存 O(1) 访问           📏  5,211 行 MoonBit 源码
+🚫  0 警告（--deny-warn）        🎯  1,396 次运行全部通过
 📦  已发布到 mooncakes.io        🔒  pre-commit 三重门
 🛡️  CI/CD 五步流水线             📖  435 行 README 双版本
 ```
@@ -282,13 +284,13 @@ fn main {
 moon run cmd/main
 ```
 
-> The demo walks through all 11 deterministic structures, proves fingerprints are order-sensitive, and demonstrates consistent behavior across runs.
+> The demo walks through 12 deterministic structures, proves fingerprints are order-sensitive, and shows `SortedSet` fingerprints are insertion-order free, with identical output across runs and backends.
 
 ---
 
 ## 📚 数据结构全家桶
 
-### 12 种结构一览
+### 13 种结构一览
 
 | 结构 | 描述 | 时间复杂度 | `Collection` | `Deterministic` | 独创性 |
 |------|------|:----------:|:------------:|:---------------:|:------:|
@@ -300,12 +302,13 @@ moon run cmd/main
 | **`DefaultMap[K, V]`** | 默认值映射 — `get()` 永不返回 `None` | O(1) avg | ✅ | ✅ | |
 | **`CompactIntMap[V]`** | 整数键映射 — 二分搜索，自动排序 | O(log n) | ✅ | ✅ | |
 | **`SortedMap[K, V]`** | 比较排序映射 — `floor()`/`ceil()` 搜索 | O(log n) | ✅ | ✅ | |
+| **`SortedSet[K]`** | 键序集合 — 集合代数 + 区间查询，指纹与插入顺序无关 | O(log n) 查询 | ✅ | ✅ | ⭐ 新增 |
 | **`RingBuffer[T]`** | 固定容量环形缓冲区 — WASM 流式处理首选 | O(1) | ✅ | ✅ | |
 | **`SparseSet[V]`** | ECS 稀疏集 — O(1) 插入/删除/查找 | O(1) | ✅ | ✅ | ⭐ 创新 |
 | **`DisjointSet`** | 并查集 — 路径压缩 + 按秩合并 + 指纹规范化 | O(α(n)) | ✅ | ✅ | ⭐ 创新 |
 | **`Diff`** | LCS + 编辑距离 — 纯算法（无状态） | O(n²) | ✅ | ✗ (纯算法) | |
 
-> **11/12 结构实现了 `Deterministic`**（Diff 是纯算法，无内部状态，无需指纹）
+> **12/13 结构实现了 `Deterministic`**（Diff 是纯算法，无内部状态，无需指纹）
 
 ### 跨结构转换矩阵
 
@@ -313,29 +316,31 @@ moon run cmd/main
 |-----------|------|:------:|:---------:|
 | `IndexMap` → `SortedMap` | `@convert.to_sorted_map(im)` | O(n log n) | ✅ |
 | `SortedMap` → `IndexMap` | `@convert.to_index_map(sm)` | O(n) | ✅ |
+| `IndexSet` → `SortedSet` | `@convert.to_sorted_set(iset)` | O(n log n) | ✅（规范序切换为键序） |
+| `SortedSet` → `IndexSet` | `@convert.to_index_set(ss)` | O(n) | ✅ |
 | 任意 → `Array[(K,V)]` | `.to_array()` | O(n) | ✅ |
 | `Array[(K,V)]` → `IndexMap` | `IndexMap::from_array(arr)` | O(n) | ✅ |
 | `Array[K]` → `IndexSet` | `IndexSet::from_array(arr)` | O(n) | ✅ |
 
 ### API 方法覆盖度
 
-| 方法 | IndexMap | IndexSet | BitSet | SortedMap | RingBuffer | Counter | SparseSet |
-|------|:--------:|:--------:|:------:|:---------:|:----------:|:------:|:---------:|
-| `new()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `len()`/`is_empty()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `insert()`/`add` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `get()`/`contains()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `remove()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `shift_remove()` | ✅ | ✅ | — | — | — | — | — |
-| `clear()` | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ |
-| `clone()` | ✅ | ✅ | — | ✅ | — | — | — |
-| `from_array()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `to_array()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `each()`/`iter()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `reverse()` | ✅ | ✅ | — | — | ✅ | — | — |
-| `retain()`/`filter()` | ✅ | ✅ | — | ✅ | — | ✅ | — |
-| `fingerprint()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `ordered_eq()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 方法 | IndexMap | IndexSet | BitSet | SortedMap | SortedSet | RingBuffer | Counter | SparseSet |
+|------|:--------:|:--------:|:------:|:---------:|:---------:|:----------:|:------:|:---------:|
+| `new()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `len()`/`is_empty()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `insert()`/`add` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `get()`/`contains()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `remove()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `shift_remove()` | ✅ | ✅ | — | — | — | — | — | — |
+| `clear()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `clone()` | ✅ | ✅ | — | ✅ | ✅ | — | — | — |
+| `from_array()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `to_array()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `each()`/`iter()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `reverse()` | ✅ | ✅ | — | — | — | ✅ | — | — |
+| `retain()`/`filter()` | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | — |
+| `fingerprint()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `ordered_eq()` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ---
 
@@ -413,6 +418,43 @@ pub(open) trait Deterministic: Collection {
     └── op_index(key) → V?                下标语法
 ```
 
+### SortedSet 完整 API
+
+```
+📦 SortedSet[K]  （规范序 = 键升序）
+├── 🏗️ 构造
+│   ├── new()                             空集合
+│   ├── from_array(arr)                   排序 + 去重
+│   ├── from_sorted_array(arr)            信任已排序输入，O(n)
+│   └── clone()                           深拷贝（含指纹缓存）
+├── 🔍 查询
+│   ├── len() / is_empty()
+│   ├── contains(k) → Bool                O(log n)
+│   ├── first() / last() → K?
+│   ├── floor(k) / ceil(k) → K?           最大 ≤ k / 最小 ≥ k
+│   ├── get_index(i) → K?                 按下标访问
+│   ├── get_index_of(k) → Int?
+│   └── range(from, to) → Array[K]        闭区间
+├── ✏️ 修改
+│   ├── insert(k) → Bool                  是否新增
+│   ├── remove(k) → Bool                  是否存在
+│   ├── pop_first() / pop_last() → K?
+│   ├── clear()
+│   └── retain(pred)
+├── ➕ 集合代数（O(n+m) 双指针）
+│   ├── union / intersect / difference
+│   ├── symmetric_difference
+│   └── is_subset / is_superset / is_disjoint
+├── 🔗 转换
+│   ├── iter() / rev_iter()               升序 / 降序
+│   ├── each(f)
+│   ├── to_array() / keys_array()
+│   └── filter(pred) → SortedSet
+└── 🔐 确定性
+    ├── fingerprint() → UInt64            与插入顺序无关
+    └── ordered_eq(other) → Bool
+```
+
 ---
 
 ## 📈 质量报告
@@ -421,10 +463,10 @@ pub(open) trait Deterministic: Collection {
 
 | 指标 | 数值 | 含义 |
 |------|:----:|------|
-| 测试用例总数 | **316** | 覆盖全部 12 个数据结构 |
-| 测试文件数 | **15** | 每个包独立测试 |
+| 测试用例总数 | **349** | 覆盖全部 13 个结构（12 个确定性实现 + Diff） |
+| 测试文件数 | **18** | 每个包独立测试（16 黑盒 + 2 白盒） |
 | 后端覆盖 | **4** (WASM · WASM-GC · JS · Native) | 跨平台验证 |
-| 单次 CI 运行 | **1,264 次** (316 × 4) | 全量回归 |
+| 单次 CI 运行 | **1,396 次** (349 × 4) | 全量回归 |
 | 通过率 | **100%** | 零失败 |
 | 零警告严格模式 | ✅ `moon check --deny-warn` | 拦截保留字/死代码 |
 
@@ -432,10 +474,10 @@ pub(open) trait Deterministic: Collection {
 
 ```
 📁 项目结构
-├── 📦 16 个包（15 个源码包 + 1 个可执行演示）
-├── 📄 33 个 `.mbt` 源文件
-├── 🧪 15 个测试文件（8 黑盒 + 4 白盒 + 3 综合）
-└── 📏 4,890 行 MoonBit 源码
+├── 📦 16 个包（15 个库包 + 1 个可执行演示）
+├── 📄 36 个 `.mbt` 文件（18 源码 + 18 测试）
+├── 🧪 18 个测试文件（16 黑盒 + 2 白盒）
+└── 📏 5,211 行非空 MoonBit 源码
 
 🔍 代码质量
 ├── 🚫 0 个未使用导入（--deny-warn 验证）
@@ -454,7 +496,7 @@ pub(open) trait Deterministic: Collection {
 | ① | `moon check --target all --deny-warn` | 类型错误、保留字、死代码 | ~5s |
 | ② | `moon fmt && git diff --exit-code` | 格式偏差 | ~2s |
 | ③ | `moon info && git diff --exit-code` | 公开接口偏差 | ~2s |
-| ④ | `moon test --target all` | 回归缺陷（1,264 次测试） | ~30s |
+| ④ | `moon test --target all` | 回归缺陷（1,396 次测试） | ~30s |
 | ⑤ | `moon run cmd/main` | 运行时正确性 | ~2s |
 
 > 任何一道门未通过 → PR 不能合并。没有例外。
@@ -485,16 +527,16 @@ moon_collections 对照 OSC 2026 大赛验收标准逐条达标：
 
 | # | 验收标准 | 状态 | 证据 |
 |---|----------|:----:|------|
-| 1 | MoonBit 为主要实现语言 | ✅ | 4,890 行 MoonBit，零非 MoonBit 代码 |
+| 1 | MoonBit 为主要实现语言 | ✅ | 5,211 行 MoonBit，零非 MoonBit 代码 |
 | 2 | GitHub 公开可访问 | ✅ | [github.com/wqbcs/moon_collections](https://github.com/wqbcs/moon_collections) |
-| 3 | 源码结构清晰，核心功能完成 | ✅ | 15 包按功能分目录，无循环依赖 |
-| 4 | README 完整可复现 | ✅ | 本文档，含安装/使用/示例/API/架构 |
-| 5 | CI 覆盖检查/构建/测试 | ✅ | 5 步流水线，1,264 次测试全通过 |
-| 6 | 可运行示例 | ✅ | `moon run cmd/main` 输出 6 段确定性证明 |
-| 7 | 完整测试覆盖核心路径 | ✅ | 316 测试 × 4 后端，全部通过 |
+| 3 | 源码结构清晰，核心功能完成 | ✅ | 15 个库包按功能分目录，无循环依赖 |
+| 4 | README 完整可复现 | ✅ | 本文档 + `docs/` 设计文档与确定性规范 |
+| 5 | CI 覆盖检查/构建/测试 | ✅ | 5 步流水线，1,396 次测试全通过 |
+| 6 | 可运行示例 | ✅ | `moon run cmd/main` 输出 7 段确定性证明 |
+| 7 | 完整测试覆盖核心路径 | ✅ | 349 测试 × 4 后端，全部通过 |
 | **8** | **已发布到 mooncakes.io** | **✅** | **`moon add wqbcs/moon_collections`** |
 | 9 | OSI 许可证 | ✅ | Apache 2.0 |
-| 10 | 有效代码行数 | ✅ | 4,890 行 |
+| 10 | 有效代码行数 | ✅ | 5,211 行 |
 | 11 | 合理提交记录 | ✅ | 40+ 有意义的提交 |
 | **⭐** | **`moon check --deny-warn`** | **✅** | **零警告** |
 | **⭐** | **`moon fmt && git diff --exit-code`** | **✅** | **格式一致** |
@@ -555,7 +597,7 @@ moon_collections 对照 OSC 2026 大赛验收标准逐条达标：
 ## 🏗️ Architecture （项目架构）
 
 ```
-moon_collections/                         🌐 模块名: wqbcs/moon_collections v0.2.4
+moon_collections/                         🌐 模块名: wqbcs/moon_collections v0.3.0
 │
 ├── moon.mod                              📋 模块配置（名称/版本/许可证/关键词）
 ├── moon.pkg                              📦 根包（工厂函数 + 转换器重导出）
@@ -564,6 +606,11 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 ├── LICENSE                               ⚖️ Apache 2.0
 ├── README.mbt.md                         📖 本文档（含类型检查）
 ├── README.md                             📖 文档副本（mooncakes 兼容）
+├── docs/                                 📚 设计文档体系
+│   ├── README.md                         文档索引与维护规则
+│   └── design/
+│       ├── ADR-0001-sorted-set.md        SortedSet 决策记录
+│       └── determinism-spec.md           确定性契约（保证/不保证/验收）
 ├── .gitattributes                        🔧 跨平台行尾规范
 │
 ├── traits/                               🎯 核心抽象层
@@ -600,6 +647,11 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 │   ├── sortedmap.mbt                     SortedMap[K,V]（483 行）
 │   └── sortedmap_test.mbt
 │
+├── sortedset/                            🔢 键序集合
+│   ├── sortedset.mbt                     SortedSet[K]（集合代数 + 区间查询）
+│   ├── sortedset_test.mbt                黑盒用例
+│   └── sortedset_wbtest.mbt              不变量白盒用例
+│
 ├── ringbuffer/                           🔄 环形缓冲区
 │   ├── ringbuffer.mbt                    RingBuffer[T]（509 行）
 │   └── ringbuffer_test.mbt
@@ -617,7 +669,7 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 │   └── diff_test.mbt
 │
 ├── convert/                              🔁 跨结构转换
-│   ├── convert.mbt                       IndexMap ↔ SortedMap 双向转换
+│   ├── convert.mbt                       IndexMap ↔ SortedMap、IndexSet ↔ SortedSet
 │   └── convert_test.mbt
 │
 ├── cmd/main/                             🎬 可执行演示
@@ -653,6 +705,17 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 
 ---
 
+## 📚 文档体系
+
+文档驱动开发：**设计先行、测试闭环、契约可验收**。
+
+| 文档 | 内容 |
+|------|------|
+| [`docs/design/determinism-spec.md`](./docs/design/determinism-spec.md) | 确定性契约：5 条保证、4 条显式排除、验收命令 |
+| [`docs/design/ADR-0001-sorted-set.md`](./docs/design/ADR-0001-sorted-set.md) | SortedSet 决策：缺口分析、API、复杂度、备选方案、测试计划 |
+| [`CHANGELOG.md`](./CHANGELOG.md) | 按 Keep a Changelog 维护的版本记录 |
+| [`AGENTS.md`](./AGENTS.md) | AI 协作与工程约束 |
+
 ## 🏅 已完成里程碑
 
 | 版本 | 交付内容 | 日期 |
@@ -661,6 +724,7 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 | v0.2.0 | 全部 12 种数据结构 + CI/CD 流水线 + 中英双语 README | 2026-07 |
 | v0.2.3 | 批量性能优化（块级跳过、O(n²)→O(n)字符串构建）、IndexMap 一致性修复 | 2026-07-10 |
 | v0.2.4 | 对抗性审查 Bug 修复（负值位移、空集保护）、指纹缓存全覆盖审查 | 2026-07-10 |
+| v0.3.0 | 第 13 种结构 SortedSet、确定性规范文档、ADR 文档体系 | 2026-12-22 |
 
 ---
 
@@ -675,7 +739,7 @@ git config core.hooksPath .githooks
 # 3. 验证
 moon check --deny-warn && moon test --target all
 
-# 4. 提交 PR — CI 自动运行 1,264 次测试
+# 4. 提交 PR — CI 自动运行 1,396 次测试
 ```
 
 所有贡献必须维护**确定性不变性（Determinism Invariant）**。

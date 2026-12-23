@@ -11,6 +11,7 @@ import {
   "wqbcs/moon_collections/indexmap",
   "wqbcs/moon_collections/ringbuffer",
   "wqbcs/moon_collections/sortedmap",
+  "wqbcs/moon_collections/sortedset",
   "wqbcs/moon_collections/sparseset",
   "wqbcs/moon_collections/traits",
 }
@@ -48,11 +49,17 @@ pub fn new_rolling_fingerprint() -> @fingerprint.RollingFingerprint
 
 pub fn[K, V] new_sorted_map() -> @sortedmap.SortedMap[K, V]
 
+pub fn[K] new_sorted_set() -> @sortedset.SortedSet[K]
+
 pub fn[V] new_sparse_set(Int) -> @sparseset.SparseSet[V]
 
 pub fn[K : Hash + Eq, V] to_index_map(@sortedmap.SortedMap[K, V]) -> @indexmap.IndexMap[K, V]
 
+pub fn[K : Hash + Eq] to_index_set(@sortedset.SortedSet[K]) -> @indexmap.IndexSet[K]
+
 pub fn[K : Compare, V] to_sorted_map(@indexmap.IndexMap[K, V]) -> @sortedmap.SortedMap[K, V]
+
+pub fn[K : Compare] to_sorted_set(@indexmap.IndexSet[K]) -> @sortedset.SortedSet[K]
 
 // Errors
 

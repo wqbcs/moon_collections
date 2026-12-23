@@ -85,6 +85,25 @@ pub fn[K : Hash + Eq, V] to_index_map(
 }
 
 ///|
+pub fn[K] new_sorted_set() -> @sortedset.SortedSet[K] {
+  @sortedset.SortedSet::new()
+}
+
+///|
+pub fn[K : Compare] to_sorted_set(
+  iset : @indexmap.IndexSet[K],
+) -> @sortedset.SortedSet[K] {
+  @convert.to_sorted_set(iset)
+}
+
+///|
+pub fn[K : Hash + Eq] to_index_set(
+  ss : @sortedset.SortedSet[K],
+) -> @indexmap.IndexSet[K] {
+  @convert.to_index_set(ss)
+}
+
+///|
 pub fn lcs_length(old : Array[Int], new : Array[Int]) -> Int {
   @diff.lcs_length(old, new)
 }

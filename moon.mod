@@ -11,7 +11,7 @@
 
 name = "wqbcs/moon_collections"
 
-version = "0.2.4"
+version = "0.3.0"
 
 readme = "README.mbt.md"
 
@@ -35,6 +35,7 @@ keywords = [
   "ringbuffer",
   "sparse-set",
   "sorted-map",
+  "sorted-set",
   "disjoint-set",
   "ordered-map",
   "verifiable",
@@ -42,4 +43,4 @@ keywords = [
   "ecs",
 ]
 
-description = "DETERMINISTIC × VERIFIABLE × COMPOSABLE collections for MoonBit/WASM — 12 ordered structures, FNV-1a fingerprints with lazy caching (all 11 Deterministic structs), 311 tests. Same input → same output → same fingerprint, always."
+description = "DETERMINISTIC × VERIFIABLE × COMPOSABLE collections for MoonBit/WASM — 13 ordered structures, FNV-1a fingerprints with lazy caching (all 12 Deterministic structs), 349 tests. Same input → same output → same fingerprint, always."

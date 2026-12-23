@@ -1,0 +1,60 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wqbcs/moon_collections/sortedset"
+
+import {
+  "moonbitlang/core/debug",
+  "wqbcs/moon_collections/traits",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct SortedSet[K] {
+  mut keys : Array[K]
+  mut fp_cache : UInt64
+  mut fp_dirty : Bool
+}
+pub fn[K : Compare] SortedSet::ceil(Self[K], K) -> K?
+pub fn[K] SortedSet::clear(Self[K]) -> Unit
+pub fn[K] SortedSet::clone(Self[K]) -> Self[K]
+pub fn[K : Compare] SortedSet::contains(Self[K], K) -> Bool
+pub fn[K : Compare] SortedSet::difference(Self[K], Self[K]) -> Self[K]
+pub fn[K] SortedSet::each(Self[K], (K) -> Unit) -> Unit
+pub fn[K] SortedSet::filter(Self[K], (K) -> Bool) -> Self[K]
+pub fn[K] SortedSet::first(Self[K]) -> K?
+pub fn[K : Compare] SortedSet::floor(Self[K], K) -> K?
+pub fn[K : Compare] SortedSet::from_array(Array[K]) -> Self[K]
+pub fn[K] SortedSet::from_sorted_array(Array[K]) -> Self[K]
+pub fn[K] SortedSet::get_index(Self[K], Int) -> K?
+pub fn[K : Compare] SortedSet::get_index_of(Self[K], K) -> Int?
+pub fn[K : Compare] SortedSet::insert(Self[K], K) -> Bool
+pub fn[K : Compare] SortedSet::intersect(Self[K], Self[K]) -> Self[K]
+pub fn[K : Compare] SortedSet::is_disjoint(Self[K], Self[K]) -> Bool
+pub fn[K] SortedSet::is_empty(Self[K]) -> Bool
+pub fn[K : Compare] SortedSet::is_subset(Self[K], Self[K]) -> Bool
+pub fn[K : Compare] SortedSet::is_superset(Self[K], Self[K]) -> Bool
+pub fn[K] SortedSet::iter(Self[K]) -> Iter[K]
+pub fn[K] SortedSet::keys_array(Self[K]) -> Array[K]
+pub fn[K] SortedSet::last(Self[K]) -> K?
+pub fn[K] SortedSet::len(Self[K]) -> Int
+pub fn[K] SortedSet::new() -> Self[K]
+pub fn[K] SortedSet::pop_first(Self[K]) -> K?
+pub fn[K] SortedSet::pop_last(Self[K]) -> K?
+pub fn[K : Compare] SortedSet::range(Self[K], K, K) -> Array[K]
+pub fn[K : Compare] SortedSet::remove(Self[K], K) -> Bool
+pub fn[K] SortedSet::retain(Self[K], (K) -> Bool) -> Unit
+pub fn[K] SortedSet::rev_iter(Self[K]) -> Iter[K]
+pub fn[K : Compare] SortedSet::symmetric_difference(Self[K], Self[K]) -> Self[K]
+pub fn[K] SortedSet::to_array(Self[K]) -> Array[K]
+pub fn[K : Compare] SortedSet::union(Self[K], Self[K]) -> Self[K]
+pub impl[K : Eq] Eq for SortedSet[K]
+pub impl[K : @debug.Debug] @debug.Debug for SortedSet[K]
+pub impl[K] @traits.Collection for SortedSet[K]
+pub impl[K : Compare + Hash + Eq] @traits.Deterministic for SortedSet[K]
+
+// Type aliases
+
+// Traits
+

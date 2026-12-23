@@ -15,3 +15,19 @@ pub fn[K : Hash + Eq, V] to_index_map(
   sm.each(fn(k : K, v : V) -> Unit { ignore(im.insert(k, v)) })
   im
 }
+
+///|
+pub fn[K : Compare] to_sorted_set(
+  iset : @indexmap.IndexSet[K],
+) -> @sortedset.SortedSet[K] {
+  @sortedset.SortedSet::from_array(iset.to_array())
+}
+
+///|
+pub fn[K : Hash + Eq] to_index_set(
+  ss : @sortedset.SortedSet[K],
+) -> @indexmap.IndexSet[K] {
+  let s = @indexmap.IndexSet::new()
+  ss.each(fn(k : K) -> Unit { s.insert(k) })
+  s
+}

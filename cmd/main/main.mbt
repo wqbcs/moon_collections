@@ -45,6 +45,21 @@ fn main {
   println("Counter: " + repr(c.most_common(3)))
 
   println("")
+  println(
+    "--- SortedSet: canonical order makes fingerprints insertion-order free ---",
+  )
+  let s1 = @sortedset.SortedSet::from_array([30, 10, 20, 10])
+  let s2 = @sortedset.SortedSet::from_array([10, 20, 30])
+  println("SortedSet: " + repr(s1.to_array()))
+  println(
+    "same content, different insertion order => same fingerprint: " +
+    repr(s1.fingerprint() == s2.fingerprint()),
+  )
+  println(
+    "floor(25) = " + repr(s1.floor(25)) + ", ceil(25) = " + repr(s1.ceil(25)),
+  )
+
+  println("")
   println("--- RingBuffer: WASM streaming ---")
   let rb = @ringbuffer.RingBuffer::new(3)
   ignore(rb.push_back(1))
@@ -71,7 +86,9 @@ fn main {
   )
 
   println("")
-  println("All 11 data structures implement Collection + Deterministic traits.")
+  println(
+    "All 12 deterministic data structures implement Collection + Deterministic.",
+  )
   println("Fingerprint lazy caching: O(n) first call, O(1) cached.")
   println("Same input => same output => same fingerprint. Always.")
 }

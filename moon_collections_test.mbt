@@ -294,3 +294,15 @@ test "bitset_set_all_bounds_invariant" {
   assert_true(c.is_empty())
   assert_true(c.count_ones() == 0)
 }
+
+///|
+test "sortedset_factories_and_converters" {
+  let ss = new_sorted_set()
+  ignore(ss.insert(2))
+  ignore(ss.insert(1))
+  assert_true(ss.to_array() == [1, 2])
+  let iset = to_index_set(ss)
+  assert_true(iset.to_array() == [1, 2])
+  let ss2 = to_sorted_set(iset)
+  assert_true(ss2.fingerprint() == ss.fingerprint())
+}

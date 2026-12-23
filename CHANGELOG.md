@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+**`SortedSet[K]` — 13th structure, key-ordered set**
+- `new()`, `from_array()` (sort + dedupe), `from_sorted_array()`, `clone()`
+- `insert()` / `remove()` / `contains()` — binary search, O(log n) lookup, O(n) shift
+- `first()` / `last()` / `pop_first()` / `pop_last()`
+- `floor()` / `ceil()` — nearest element at or below / above a key
+- `range(from, to)` — closed-interval slice, O(log n + k)
+- `get_index()` / `get_index_of()`
+- Full set algebra: `union()` / `intersect()` / `difference()` / `symmetric_difference()` — O(n+m) two-pointer merge
+- `is_subset()` / `is_superset()` / `is_disjoint()` — short-circuit
+- `iter()` / `rev_iter()` / `each()` / `to_array()` / `retain()` / `filter()`
+- `Collection` + `Deterministic` impls; fingerprint is **insertion-order independent** because the canonical order is ascending key order
+- `Debug` / `Eq` impls
+
+**Conversions**
+- `@convert.to_sorted_set(IndexSet)` — O(n log n), switches canonical order to key order
+- `@convert.to_index_set(SortedSet)` — O(n)
+- Root re-exports: `new_sorted_set()`, `to_sorted_set()`, `to_index_set()`
+
+**Documentation**
+- `docs/README.md` — documentation index and maintenance rules
+- `docs/design/determinism-spec.md` — formal determinism contract (5 guarantees, 4 exclusions)
+- `docs/design/ADR-0001-sorted-set.md` — design decision record for SortedSet
+
+### Changed
+
+- 349 tests (up from 316), all passing on wasm / wasm-gc / js / native
+- `cmd/main` demo now proves SortedSet's insertion-order-free fingerprint and `floor`/`ceil`
+- README metrics refreshed: 13 structures, 5,211 non-blank source lines, 1,396 total test runs
+- Docs clarify that ordering follows the `K: Compare` instance (MoonBit `String` is shortlex)
+
 ## [0.2.0] - 2026-07-03
 
 ### Added

@@ -1,6 +1,7 @@
 import {
   "wqbcs/moon_collections/indexmap",
   "wqbcs/moon_collections/sortedmap",
+  "wqbcs/moon_collections/sortedset",
 }
 
 import {

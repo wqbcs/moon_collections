@@ -54,12 +54,14 @@ You can browse and install extra skills here:
 ## moon_collections Specifics
 
 - **Core principle**: DETERMINISTIC × VERIFIABLE × COMPOSABLE
-- **12 data structures**: IndexMap, IndexSet, BitSet, BitFlags, Counter, DefaultMap, CompactIntMap, SortedMap, RingBuffer, SparseSet, DisjointSet, Diff
+- **13 data structures (12 deterministic + stateless Diff)**: IndexMap, IndexSet, BitSet, BitFlags, Counter, DefaultMap, CompactIntMap, SortedMap, **SortedSet**, RingBuffer, SparseSet, DisjointSet, Diff
 - **2 open traits**: Collection (len, is_empty), Deterministic (fingerprint, ordered_eq)
-- **Fingerprint**: FNV-1a with lazy caching (fp_cache + fp_dirty) on all 11 Deterministic structs
+- **Fingerprint**: FNV-1a with lazy caching (fp_cache + fp_dirty) on all 12 Deterministic structs
 - **Key invariant**: remove() defaults to shift_remove (preserves insertion order)
+- **SortedSet canonical order**: ascending key order, so fingerprints are insertion-order independent (unlike IndexSet)
 - **WASM safety**: at()/get() return Option (no abort/trap), RingBuffer fixed capacity
 - **Counter.most_common()**: stable sort (equal counts preserve insertion order via Schwartzian transform)
 - **DisjointSet.fingerprint()**: fully path-compresses before hashing (logical equivalence)
-- **Cross-structure conversion**: `convert` package provides `to_sorted_map()` and `to_index_map()`
+- **Cross-structure conversion**: `convert` package provides `to_sorted_map()`, `to_index_map()`, `to_sorted_set()`, `to_index_set()`
 - **traits/fp/diff are leaf packages**: no circular dependencies with implementation packages
+- **Docs are part of the contract**: design changes start with an ADR under `docs/design/`, and `docs/design/determinism-spec.md` defines what is guaranteed

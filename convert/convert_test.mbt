@@ -44,3 +44,28 @@ test "convert_sortedmap_to_index_map" {
   let im = @convert.to_index_map(sm)
   assert_true(im.keys_array() == [1, 2, 3])
 }
+
+///|
+test "to_sorted_set_from_index_set" {
+  let iset = @indexmap.IndexSet::from_array([3, 1, 2, 1])
+  let ss = to_sorted_set(iset)
+  assert_true(ss.to_array() == [1, 2, 3])
+  assert_true(ss.len() == 3)
+}
+
+///|
+test "to_index_set_from_sorted_set" {
+  let ss = @sortedset.SortedSet::from_array([3, 1, 2])
+  let iset = to_index_set(ss)
+  assert_true(iset.to_array() == [1, 2, 3])
+  assert_true(iset.len() == 3)
+}
+
+///|
+test "roundtrip_index_set_sorted_set" {
+  let iset = @indexmap.IndexSet::from_array([9, 4, 6, 4])
+  let ss = to_sorted_set(iset)
+  let iset2 = to_index_set(ss)
+  assert_true(iset2.to_array() == [4, 6, 9])
+  assert_true(iset2.get_index_of(6) == Some(1))
+}
