@@ -43,6 +43,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README metrics refreshed: 13 structures, 5,226 non-blank source lines, 1,400 total test runs
 - Docs clarify that ordering follows the `K: Compare` instance (MoonBit `String` is shortlex)
 
+## [0.2.4] - 2026-07-10
+
+### Fixed
+
+- `BitSet.first_zero()` / `last_zero()` — 对抗性审查发现：truncate 后 `bits.length()` 可能大于 `len` 所需块数，导致 `effective_bits < 0` 时产生负值位移（`1UL << -54`）行为未定义。添加 `effective_bits <= 0` 保护跳过区块
+- `BitSet.prev_one()` — 添加显式 `self.len == 0` 保护（当 `self.len == 0` 时 `start = -1` 可能进入无效路径）
+- 新增回归测试验证 truncate + first_zero 场景（316 → 316 测试全通过）
+
+## [0.2.3] - 2026-07-10
+
+### Fixed
+
+- `IndexMap::new()` — `fp_dirty` 初始值 `false→true`，与其他 10 个结构体一致，消除潜在的不一致
+
+### Performance
+
+- `IndexMap::clone()` — 直接拷贝 `entries` 数组 + 单遍重建 `indices`，替代 O(n) `insert` 路径
+- `BitSet.to_bit_string()` — O(n²)→O(n)，使用 `Array[String]::join("")` 替代字符串逐次拼接
+- `BitFlags.to_bit_string()` — 同上修复
+- `BitSet.first_one` / `last_one` / `first_zero` / `last_zero` — 块级跳过优化（稀疏位集下从 O(n) 降至 O(n/64)）
+- `BitSet.next_one` / `prev_one` — 块级跳过优化
+
+### Tests
+
+- 新增 4 个块级边界测试（跨块扫描、中空块跳过、全块零查找、跨块 next/prev）
+- 总测试用例数：311 → 315
+
 ## [0.2.0] - 2026-07-03
 
 ### Added
@@ -97,33 +124,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DisjointSet.component_size` — O(n) → O(1) via dedicated `size` array maintained during union
 - `DisjointSet.all_components` — O(n²) → O(n) via two-pass counting and allocation
 - All 293 tests passing (up from 290)
-
-## [0.2.3] - 2026-07-10
-
-### Fixed
-
-- `IndexMap::new()` — `fp_dirty` 初始值 `false→true`，与其他 10 个结构体一致，消除潜在的不一致
-
-### Performance
-
-- `IndexMap::clone()` — 直接拷贝 `entries` 数组 + 单遍重建 `indices`，替代 O(n) `insert` 路径
-- `BitSet.to_bit_string()` — O(n²)→O(n)，使用 `Array[String]::join("")` 替代字符串逐次拼接
-- `BitFlags.to_bit_string()` — 同上修复
-- `BitSet.first_one` / `last_one` / `first_zero` / `last_zero` — 块级跳过优化（稀疏位集下从 O(n) 降至 O(n/64)）
-- `BitSet.next_one` / `prev_one` — 块级跳过优化
-
-### Tests
-
-- 新增 4 个块级边界测试（跨块扫描、中空块跳过、全块零查找、跨块 next/prev）
-- 总测试用例数：311 → 315
-
-## [0.2.4] - 2026-07-10
-
-### Fixed
-
-- `BitSet.first_zero()` / `last_zero()` — 对抗性审查发现：truncate 后 `bits.length()` 可能大于 `len` 所需块数，导致 `effective_bits < 0` 时产生负值位移（`1UL << -54`）行为未定义。添加 `effective_bits <= 0` 保护跳过区块
-- `BitSet.prev_one()` — 添加显式 `self.len == 0` 保护（当 `self.len == 0` 时 `start = -1` 可能进入无效路径）
-- 新增回归测试验证 truncate + first_zero 场景（316 → 316 测试全通过）
 
 ## [0.1.0] - 2026-06-08
 

@@ -91,7 +91,7 @@ for i, k in keys: h = fnv1a_hash_int(i, h); h = fnv1a_hash_int(k.hash(), h)
 |------|------|:------:|------|
 | 构造 | `new()` | O(1) | 空集合 |
 | | `from_array(arr)` | O(n log n) | 排序 + 去重 |
-| | `from_sorted_array(arr)` | O(n) | 校验已升序去重；不合规时回退 `from_array` |
+| | `from_sorted_array(arr)` | O(n)（回退时 O(n log n)） | 校验已升序去重；不合规时回退 `from_array` |
 | | `clone()` | O(n) | 深拷贝，含指纹缓存状态 |
 | 查询 | `len()` / `is_empty()` | O(1) | |
 | | `contains(k)` | O(log n) | |
