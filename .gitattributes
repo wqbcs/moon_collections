@@ -1,6 +1,9 @@
 # Auto-detect text files and normalize to LF
 * text=auto
 
+# MoonBit source files
+*.mbt linguist-language=MoonBit
+
 # Generated MBTI files - ensure LF
 *.mbti text eol=lf
 
