@@ -12,14 +12,14 @@
     <a href="https://mooncakes.io/docs/wqbcs/moon_collections">
       <img src="https://img.shields.io/badge/mooncakes-v0.3.0-8A2BE2" alt="mooncakes"/>
     </a>
-    <img src="https://img.shields.io/badge/tests-349_✓-brightgreen" alt="349 tests"/>
+    <img src="https://img.shields.io/badge/tests-350_✓-brightgreen" alt="350 tests"/>
     <img src="https://img.shields.io/badge/backends-4_✓-brightgreen" alt="4 backends"/>
     <img src="https://img.shields.io/badge/warnings-0_✓-success" alt="zero warnings"/>
     <img src="https://img.shields.io/badge/MoonBit-%E2%89%A50.10.3-blueviolet" alt="MoonBit ≥0.10.3"/>
     <img src="https://img.shields.io/badge/license-Apache_2.0-green" alt="Apache 2.0"/>
-    <img src="https://img.shields.io/badge/LOC-5,211-blue" alt="5,211 LOC"/>
+    <img src="https://img.shields.io/badge/LOC-5,226-blue" alt="5,226 LOC"/>
     <img src="https://img.shields.io/badge/structures-13-important" alt="13 structures"/>
-    <img src="https://img.shields.io/badge/coverage-1,396_runs-success" alt="1,396 runs"/>
+    <img src="https://img.shields.io/badge/coverage-1,400_runs-success" alt="1,400 runs"/>
     <img src="https://img.shields.io/badge/audit-passing-success" alt="adversarial audit"/>
   </p>
 
@@ -44,7 +44,7 @@
 
 | 版本 | 亮点 | 验证 |
 |:----:|------|:----:|
-| **v0.3.0** | SortedSet（13 种结构）、确定性规范、文档体系 | `moon check --deny-warn` ✅ • 349 测试全部通过 ✅ |
+| **v0.3.0** | SortedSet（13 种结构）、确定性规范、文档体系 | `moon check --deny-warn` ✅ • 350 测试全部通过 ✅ |
 | **v0.2.4** | 对抗性审查 Bug 修复、回归测试 | `moon check --deny-warn` ✅ • 316 测试全部通过 ✅ |
 | **v0.2.3** | 7 项性能优化（块级跳过、O(n²)→O(n)） | `moon check --deny-warn` ✅ • 315 测试全部通过 ✅ |
 
@@ -66,8 +66,8 @@
 │       相同输入 → 相同输出 → 相同指纹 → 永远不变                   │
 │       Same Input → Same Output → Same Fingerprint → ALWAYS       │
 │                                                                  │
-│   📦 交付物：13 种数据结构 · 2 个开放特征 · 349 个测试           │
-│          4 后端全覆盖 · 5,211 行源码 · 零警告 · CI/CD 完备        │
+│   📦 交付物：13 种数据结构 · 2 个开放特征 · 350 个测试           │
+│          4 后端全覆盖 · 5,226 行源码 · 零警告 · CI/CD 完备        │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -87,7 +87,7 @@
 | `remove()` 行为 | 🔄 swap-with-last（破坏顺序） | ✅ **shift_remove**（保持顺序） | 审计日志完整性 |
 | WASM 安全性 | 💥 `get()` 可能 trap | ✅ 返回 `Option`（零 trap） | 安全第一 |
 | 跨节点验证 | ❌ 无法实现 | ✅ `ordered_eq()` 位置感知相等性 | 共识协议 |
-| 测试确定性 | ❌ 无法写顺序无关断言 | ✅ **349 测试 × 4 后端全部一致** | CI 可靠性 |
+| 测试确定性 | ❌ 无法写顺序无关断言 | ✅ **350 测试 × 4 后端全部一致** | CI 可靠性 |
 | 缓存验证 | ❌ 没有指纹机制 | ✅ **惰性 FNV-1a 指纹 O(1) 缓存** | 缓存失效判断 |
 
 > **这不是性能问题——这是正确性问题。** 不确定性破坏分布式共识、可重现构建、序列化一致性、审计日志完整性和跨平台验证。我们在集合层解决它。
@@ -111,11 +111,11 @@
 ## 📦 快速数据
 
 ```
-📚  13 种数据结构              🔬  349 个测试用例
+📚  13 种数据结构              🔬  350 个测试用例
 🔗  2 个开放特征（open trait）  🖥️  4 个后端全覆盖
 🧬  FNV-1a 指纹算法             🌐  WASM / WASM-GC / JS / Native
-⚡  惰性缓存 O(1) 访问           📏  5,211 行 MoonBit 源码
-🚫  0 警告（--deny-warn）        🎯  1,396 次运行全部通过
+⚡  惰性缓存 O(1) 访问           📏  5,226 行 MoonBit 源码
+🚫  0 警告（--deny-warn）        🎯  1,400 次运行全部通过
 📦  已发布到 mooncakes.io        🔒  pre-commit 三重门
 🛡️  CI/CD 五步流水线             📖  435 行 README 双版本
 ```
@@ -425,7 +425,7 @@ pub(open) trait Deterministic: Collection {
 ├── 🏗️ 构造
 │   ├── new()                             空集合
 │   ├── from_array(arr)                   排序 + 去重
-│   ├── from_sorted_array(arr)            信任已排序输入，O(n)
+│   ├── from_sorted_array(arr)            快速路径，O(n) 校验，不合规自动回退排序
 │   └── clone()                           深拷贝（含指纹缓存）
 ├── 🔍 查询
 │   ├── len() / is_empty()
@@ -463,10 +463,10 @@ pub(open) trait Deterministic: Collection {
 
 | 指标 | 数值 | 含义 |
 |------|:----:|------|
-| 测试用例总数 | **349** | 覆盖全部 13 个结构（12 个确定性实现 + Diff） |
+| 测试用例总数 | **350** | 覆盖全部 13 个结构（12 个确定性实现 + Diff） |
 | 测试文件数 | **18** | 每个包独立测试（16 黑盒 + 2 白盒） |
 | 后端覆盖 | **4** (WASM · WASM-GC · JS · Native) | 跨平台验证 |
-| 单次 CI 运行 | **1,396 次** (349 × 4) | 全量回归 |
+| 单次 CI 运行 | **1,400 次** (350 × 4) | 全量回归 |
 | 通过率 | **100%** | 零失败 |
 | 零警告严格模式 | ✅ `moon check --deny-warn` | 拦截保留字/死代码 |
 
@@ -477,7 +477,7 @@ pub(open) trait Deterministic: Collection {
 ├── 📦 16 个包（15 个库包 + 1 个可执行演示）
 ├── 📄 36 个 `.mbt` 文件（18 源码 + 18 测试）
 ├── 🧪 18 个测试文件（16 黑盒 + 2 白盒）
-└── 📏 5,211 行非空 MoonBit 源码
+└── 📏 5,226 行非空 MoonBit 源码
 
 🔍 代码质量
 ├── 🚫 0 个未使用导入（--deny-warn 验证）
@@ -496,7 +496,7 @@ pub(open) trait Deterministic: Collection {
 | ① | `moon check --target all --deny-warn` | 类型错误、保留字、死代码 | ~5s |
 | ② | `moon fmt && git diff --exit-code` | 格式偏差 | ~2s |
 | ③ | `moon info && git diff --exit-code` | 公开接口偏差 | ~2s |
-| ④ | `moon test --target all` | 回归缺陷（1,396 次测试） | ~30s |
+| ④ | `moon test --target all` | 回归缺陷（1,400 次测试） | ~30s |
 | ⑤ | `moon run cmd/main` | 运行时正确性 | ~2s |
 
 > 任何一道门未通过 → PR 不能合并。没有例外。
@@ -527,16 +527,16 @@ moon_collections 对照 OSC 2026 大赛验收标准逐条达标：
 
 | # | 验收标准 | 状态 | 证据 |
 |---|----------|:----:|------|
-| 1 | MoonBit 为主要实现语言 | ✅ | 5,211 行 MoonBit，零非 MoonBit 代码 |
+| 1 | MoonBit 为主要实现语言 | ✅ | 5,226 行 MoonBit，零非 MoonBit 代码 |
 | 2 | GitHub 公开可访问 | ✅ | [github.com/wqbcs/moon_collections](https://github.com/wqbcs/moon_collections) |
 | 3 | 源码结构清晰，核心功能完成 | ✅ | 15 个库包按功能分目录，无循环依赖 |
 | 4 | README 完整可复现 | ✅ | 本文档 + `docs/` 设计文档与确定性规范 |
-| 5 | CI 覆盖检查/构建/测试 | ✅ | 5 步流水线，1,396 次测试全通过 |
+| 5 | CI 覆盖检查/构建/测试 | ✅ | 5 步流水线，1,400 次测试全通过 |
 | 6 | 可运行示例 | ✅ | `moon run cmd/main` 输出 7 段确定性证明 |
-| 7 | 完整测试覆盖核心路径 | ✅ | 349 测试 × 4 后端，全部通过 |
+| 7 | 完整测试覆盖核心路径 | ✅ | 350 测试 × 4 后端，全部通过 |
 | **8** | **已发布到 mooncakes.io** | **✅** | **`moon add wqbcs/moon_collections`** |
 | 9 | OSI 许可证 | ✅ | Apache 2.0 |
-| 10 | 有效代码行数 | ✅ | 5,211 行 |
+| 10 | 有效代码行数 | ✅ | 5,226 行 |
 | 11 | 合理提交记录 | ✅ | 40+ 有意义的提交 |
 | **⭐** | **`moon check --deny-warn`** | **✅** | **零警告** |
 | **⭐** | **`moon fmt && git diff --exit-code`** | **✅** | **格式一致** |
@@ -739,7 +739,7 @@ git config core.hooksPath .githooks
 # 3. 验证
 moon check --deny-warn && moon test --target all
 
-# 4. 提交 PR — CI 自动运行 1,396 次测试
+# 4. 提交 PR — CI 自动运行 1,400 次测试
 ```
 
 所有贡献必须维护**确定性不变性（Determinism Invariant）**。

@@ -44,6 +44,15 @@ test "sortedset_from_sorted_array" {
 }
 
 ///|
+test "sortedset_from_sorted_array_repairs_invalid_input" {
+  let unsorted = @sortedset.SortedSet::from_sorted_array([3, 1, 2])
+  assert_true(unsorted.to_array() == [1, 2, 3])
+  let duplicated = @sortedset.SortedSet::from_sorted_array([1, 1, 2])
+  assert_true(duplicated.to_array() == [1, 2])
+  assert_true(duplicated.len() == 2)
+}
+
+///|
 test "sortedset_clone_is_independent" {
   let s = @sortedset.SortedSet::from_array([1, 2, 3])
   let c = s.clone()

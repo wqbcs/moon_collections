@@ -45,14 +45,29 @@ pub fn[K : Compare] SortedSet::from_array(arr : Array[K]) -> SortedSet[K] {
 }
 
 ///|
-/// Build from an array that is already sorted ascending and duplicate-free.
-/// Callers own that precondition; `from_array` is the defensive alternative.
-pub fn[K] SortedSet::from_sorted_array(arr : Array[K]) -> SortedSet[K] {
-  let keys : Array[K] = []
-  let mut i = 0
+/// Build from an array that is expected to be sorted ascending and
+/// duplicate-free. The precondition is verified in O(n); invalid input falls
+/// back to `from_array` (sort + dedupe) instead of corrupting the invariants.
+pub fn[K : Compare] SortedSet::from_sorted_array(
+  arr : Array[K],
+) -> SortedSet[K] {
+  let mut ordered = true
+  let mut i = 1
   while i < arr.length() {
-    keys.push(arr[i])
+    if arr[i - 1].compare(arr[i]) >= 0 {
+      ordered = false
+      break
+    }
     i = i + 1
+  }
+  if !ordered {
+    return SortedSet::from_array(arr)
+  }
+  let keys : Array[K] = []
+  let mut j = 0
+  while j < arr.length() {
+    keys.push(arr[j])
+    j = j + 1
   }
   { keys, fp_cache: 0UL, fp_dirty: true }
 }

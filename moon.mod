@@ -43,4 +43,4 @@ keywords = [
   "ecs",
 ]
 
-description = "DETERMINISTIC × VERIFIABLE × COMPOSABLE collections for MoonBit/WASM — 13 ordered structures, FNV-1a fingerprints with lazy caching (all 12 Deterministic structs), 349 tests. Same input → same output → same fingerprint, always."
+description = "DETERMINISTIC × VERIFIABLE × COMPOSABLE collections for MoonBit/WASM — 13 ordered structures, FNV-1a fingerprints with lazy caching (all 12 Deterministic structs), 350 tests. Same input → same output → same fingerprint, always."

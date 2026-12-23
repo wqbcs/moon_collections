@@ -32,11 +32,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/design/determinism-spec.md` — formal determinism contract (5 guarantees, 4 exclusions)
 - `docs/design/ADR-0001-sorted-set.md` — design decision record for SortedSet
 
+### Fixed
+
+- `SortedSet::from_sorted_array()` now validates the ordering precondition in O(n) and falls back to `from_array()` for invalid input, so unsorted or duplicated arrays can no longer corrupt the sorted invariant
+
 ### Changed
 
-- 349 tests (up from 316), all passing on wasm / wasm-gc / js / native
+- 350 tests (up from 316), all passing on wasm / wasm-gc / js / native
 - `cmd/main` demo now proves SortedSet's insertion-order-free fingerprint and `floor`/`ceil`
-- README metrics refreshed: 13 structures, 5,211 non-blank source lines, 1,396 total test runs
+- README metrics refreshed: 13 structures, 5,226 non-blank source lines, 1,400 total test runs
 - Docs clarify that ordering follows the `K: Compare` instance (MoonBit `String` is shortlex)
 
 ## [0.2.0] - 2026-07-03
