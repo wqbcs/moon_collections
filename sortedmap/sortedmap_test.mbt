@@ -174,6 +174,12 @@ test "sortedmap_to_array" {
   assert_true(arr == [(1, "a"), (2, "b"), (3, "c")])
   let empty : @sortedmap.SortedMap[Int, String] = @sortedmap.SortedMap::new()
   assert_true(empty.to_array() == [])
+  // from_sorted_entries must not alias the caller's array.
+  let source = [(1, "a"), (2, "b")]
+  let copied = @sortedmap.SortedMap::from_sorted_entries(source)
+  source[0] = (9, "x")
+  assert_true(copied.get(1) == Some("a"))
+  assert_true(copied.get(9) == None)
 }
 
 ///|

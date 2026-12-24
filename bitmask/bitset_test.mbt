@@ -241,6 +241,13 @@ test "bitset_resize" {
   bs.resize(200)
   assert_true(bs.contains(5))
   assert_true(bs.length() == 200)
+  bs.set(150)
+  bs.resize(64)
+  assert_true(bs.length() == 64)
+  assert_true(bs.contains(5))
+  assert_true(!bs.contains(150))
+  assert_true(bs.count_ones() == 1)
+  assert_true(bs.count_zeros() == 63)
 }
 
 ///|
@@ -329,6 +336,17 @@ test "bitset_fingerprint_deterministic" {
   bs2.set(3)
   bs2.set(7)
   assert_true(bs1.fingerprint() == bs2.fingerprint())
+  // Storage length must not affect logical equality or fingerprints.
+  let bs3 = BitSet::new(200)
+  bs3.set(1)
+  bs3.set(3)
+  bs3.set(7)
+  bs3.truncate(64)
+  assert_true(bs1 == bs3)
+  assert_true(bs3 == bs1)
+  assert_true(bs1.fingerprint() == bs3.fingerprint())
+  assert_true(bs1.ordered_eq(bs3))
+  assert_true(bs3.ordered_eq(bs1))
 }
 
 ///|
@@ -391,6 +409,8 @@ test "bitset_is_superset" {
 test "bitset_from_indices_empty" {
   let bs = BitSet::from_indices([])
   assert_true(bs.is_empty())
+  assert_true(bs.len() == 0)
+  assert_true(bs.count_zeros() == 0)
 }
 
 ///|
@@ -546,6 +566,10 @@ test "bitset_truncate_preserves_invariants" {
   assert_true(bs.len() == 64)
   // Set all valid bits, then check no zeros
   bs.set_all()
+  assert_true(!bs.contains(64))
+  assert_true(bs.count_ones() == 64)
+  assert_true(bs.count_zeros() == 0)
+  assert_true(bs.all_set())
   assert_true(bs.first_zero() == None)
   assert_true(bs.last_zero() == None)
   // Clear bit 0, first_zero should find it

@@ -109,6 +109,24 @@ test "indexmap_retain" {
   assert_true(!m.contains("a"))
   assert_true(m.contains("b"))
   assert_true(m.contains("c"))
+  // drain must evaluate the predicate exactly once per entry.
+  let src = IndexMap::new()
+  ignore(src.insert(1, 10))
+  ignore(src.insert(2, 20))
+  ignore(src.insert(3, 30))
+  let mut calls = 0
+  let drained = src.drain(fn(_k : Int, v : Int) -> Bool {
+    calls = calls + 1
+    v % 20 == 0
+  })
+  assert_true(calls == 3)
+  assert_true(drained.len() == 1)
+  assert_true(drained.contains(2))
+  assert_true(src.len() == 2)
+  assert_true(src.contains(1))
+  assert_true(src.contains(3))
+  assert_true(!src.contains(2))
+  assert_true(src.get(3) == Some(30))
 }
 
 ///|

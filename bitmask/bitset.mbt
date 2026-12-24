@@ -7,13 +7,71 @@ pub struct BitSet {
 }
 
 ///|
+fn bitset_logical_blocks(len : Int) -> Int {
+  if len <= 0 {
+    0
+  } else {
+    (len + 63) / 64
+  }
+}
+
+///|
+fn bitset_last_block_mask(len : Int) -> UInt64 {
+  let rem = len % 64
+  if rem == 0 {
+    0UL.lnot()
+  } else {
+    (1UL << rem) - 1UL
+  }
+}
+
+///|
+fn bitset_block_mask(block : Int, len : Int) -> UInt64 {
+  let blocks = bitset_logical_blocks(len)
+  if block < 0 || block >= blocks {
+    0UL
+  } else if block == blocks - 1 {
+    bitset_last_block_mask(len)
+  } else {
+    0UL.lnot()
+  }
+}
+
+///|
+fn bitset_block_at(bits : Array[UInt64], block : Int) -> UInt64 {
+  if block >= 0 && block < bits.length() {
+    bits[block]
+  } else {
+    0UL
+  }
+}
+
+///|
+fn BitSet::clear_beyond_len(self : BitSet) -> Unit {
+  let blocks = bitset_logical_blocks(self.len)
+  let mut i = 0
+  while i < self.bits.length() {
+    if i < blocks {
+      self.bits[i] = self.bits[i] & bitset_block_mask(i, self.len)
+    } else {
+      self.bits[i] = 0UL
+    }
+    i = i + 1
+  }
+}
+
+///|
 pub impl Eq for BitSet with fn equal(self, other) -> Bool {
   if self.len != other.len {
     return false
   }
+  let blocks = bitset_logical_blocks(self.len)
   let mut i = 0
-  while i < self.bits.length() {
-    if self.bits[i] != other.bits[i] {
+  while i < blocks {
+    let mask = bitset_block_mask(i, self.len)
+    let left = bitset_block_at(self.bits, i) & mask
+    let right = bitset_block_at(other.bits, i) & mask
+    if left != right {
       return false
     }
     i = i + 1
@@ -48,7 +106,7 @@ pub fn BitSet::new(capacity : Int) -> BitSet {
 
 ///|
 pub fn BitSet::from_indices(indices : Array[Int]) -> BitSet {
-  let mut max_idx = 0
+  let mut max_idx = -1
   let mut i = 0
   while i < indices.length() {
     if indices[i] > max_idx {
@@ -124,7 +182,7 @@ pub fn BitSet::toggle(self : BitSet, index : Int) -> Unit {
 
 ///|
 pub fn BitSet::contains(self : BitSet, index : Int) -> Bool {
-  if index < 0 {
+  if index < 0 || index >= self.len {
     return false
   }
   let bits_per_block = 64
@@ -139,10 +197,12 @@ pub fn BitSet::contains(self : BitSet, index : Int) -> Bool {
 
 ///|
 pub fn BitSet::count_ones(self : BitSet) -> Int {
+  let blocks = bitset_logical_blocks(self.len)
   let mut total = 0
   let mut i = 0
-  while i < self.bits.length() {
-    total = total + self.bits[i].popcnt()
+  while i < blocks {
+    let mask = bitset_block_mask(i, self.len)
+    total = total + (bitset_block_at(self.bits, i) & mask).popcnt()
     i = i + 1
   }
   total
@@ -282,33 +342,26 @@ pub fn BitSet::complement(self : BitSet) -> BitSet {
   if self.len == 0 {
     return BitSet::none()
   }
-  let result = self.clone()
+  let result = BitSet::new(self.len)
+  let blocks = bitset_logical_blocks(self.len)
   let mut i = 0
-  while i < result.bits.length() {
-    result.bits[i] = result.bits[i].lnot()
+  while i < blocks {
+    let mask = bitset_block_mask(i, self.len)
+    result.bits[i] = bitset_block_at(self.bits, i).lnot() & mask
     i = i + 1
-  }
-  // mask out bits beyond self.len in the last block
-  let bits_per_block = 64
-  let last_bit_count = self.len % bits_per_block
-  if last_bit_count != 0 {
-    let last_block = result.bits.length() - 1
-    let mask = (1UL << last_bit_count) - 1UL
-    result.bits[last_block] = result.bits[last_block] & mask
   }
   result
 }
 
 ///|
 pub fn BitSet::is_subset(self : BitSet, other : BitSet) -> Bool {
+  let blocks = bitset_logical_blocks(self.len)
   let mut i = 0
-  while i < self.bits.length() {
-    if i < other.bits.length() {
-      let check = self.bits[i] & other.bits[i].lnot()
-      if check != 0UL {
-        return false
-      }
-    } else if self.bits[i] != 0UL {
+  while i < blocks {
+    let left = bitset_block_at(self.bits, i) & bitset_block_mask(i, self.len)
+    let other_mask = bitset_block_mask(i, other.len)
+    let right = bitset_block_at(other.bits, i) & other_mask
+    if (left & right.lnot()) != 0UL {
       return false
     }
     i = i + 1
@@ -323,15 +376,19 @@ pub fn BitSet::is_superset(self : BitSet, other : BitSet) -> Bool {
 
 ///|
 pub fn BitSet::is_disjoint(self : BitSet, other : BitSet) -> Bool {
-  let min_len = if self.bits.length() < other.bits.length() {
-    self.bits.length()
+  let self_blocks = bitset_logical_blocks(self.len)
+  let other_blocks = bitset_logical_blocks(other.len)
+  let blocks = if self_blocks > other_blocks {
+    self_blocks
   } else {
-    other.bits.length()
+    other_blocks
   }
   let mut i = 0
-  while i < min_len {
-    let check = self.bits[i] & other.bits[i]
-    if check != 0UL {
+  while i < blocks {
+    let left = bitset_block_at(self.bits, i) & bitset_block_mask(i, self.len)
+    let other_mask = bitset_block_mask(i, other.len)
+    let right = bitset_block_at(other.bits, i) & other_mask
+    if (left & right) != 0UL {
       return false
     }
     i = i + 1
@@ -367,19 +424,16 @@ pub fn BitSet::set_all(self : BitSet) -> Unit {
   if self.len == 0 {
     return
   }
+  let blocks = bitset_logical_blocks(self.len)
+  while self.bits.length() < blocks {
+    self.bits.push(0UL)
+  }
   let mut i = 0
   while i < self.bits.length() {
     self.bits[i] = 0UL.lnot()
     i = i + 1
   }
-  // mask out bits beyond self.len in the last block
-  let bits_per_block = 64
-  let last_bit_count = self.len % bits_per_block
-  if last_bit_count != 0 {
-    let last_block = self.bits.length() - 1
-    let mask = (1UL << last_bit_count) - 1UL
-    self.bits[last_block] = self.bits[last_block] & mask
-  }
+  BitSet::clear_beyond_len(self)
   self.fp_dirty = true
 }
 
@@ -525,12 +579,15 @@ pub fn BitSet::resize(self : BitSet, new_len : Int) -> Unit {
   if new_len < 0 {
     return
   }
-  let bits_per_block = 64
-  let needed = (new_len + bits_per_block - 1) / bits_per_block
-  while self.bits.length() < needed {
-    self.bits.push(0UL)
+  if new_len > self.len {
+    let bits_per_block = 64
+    let needed = (new_len + bits_per_block - 1) / bits_per_block
+    while self.bits.length() < needed {
+      self.bits.push(0UL)
+    }
   }
   self.len = new_len
+  BitSet::clear_beyond_len(self)
   self.fp_dirty = true
 }
 
@@ -539,12 +596,8 @@ pub fn BitSet::truncate(self : BitSet, new_len : Int) -> Unit {
   if new_len < 0 || new_len >= self.len {
     return
   }
-  let mut i = new_len
-  while i < self.len {
-    BitSet::clear(self, i)
-    i = i + 1
-  }
   self.len = new_len
+  BitSet::clear_beyond_len(self)
   self.fp_dirty = true
 }
 
@@ -734,9 +787,11 @@ pub impl @traits.Deterministic for BitSet with fn fingerprint(self) -> UInt64 {
   }
   let mut h = @fp.fnv_offset_basis
   h = @fp.fnv1a_hash_int(self.len, h)
+  let blocks = bitset_logical_blocks(self.len)
   let mut i = 0
-  while i < self.bits.length() {
-    h = @fp.fnv1a_hash_uint64(self.bits[i], h)
+  while i < blocks {
+    let mask = bitset_block_mask(i, self.len)
+    h = @fp.fnv1a_hash_uint64(bitset_block_at(self.bits, i) & mask, h)
     i = i + 1
   }
   self.fp_cache = h
@@ -749,9 +804,13 @@ pub impl @traits.Deterministic for BitSet with fn ordered_eq(self, other) -> Boo
   if self.len != other.len {
     return false
   }
+  let blocks = bitset_logical_blocks(self.len)
   let mut i = 0
-  while i < self.bits.length() {
-    if self.bits[i] != other.bits[i] {
+  while i < blocks {
+    let mask = bitset_block_mask(i, self.len)
+    let left = bitset_block_at(self.bits, i) & mask
+    let right = bitset_block_at(other.bits, i) & mask
+    if left != right {
       return false
     }
     i = i + 1

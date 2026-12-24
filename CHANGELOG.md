@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `BitSet` logical length is now enforced everywhere: `contains()` rejects indices `>= len`, and `count_ones()` / `count_zeros()` / `is_empty()` / `all_set()` only consider bits inside `0..len`
+- `BitSet::resize()` and `truncate()` now clear bits beyond the new length instead of leaving stale set bits behind
+- `BitSet::set_all()` and `complement()` only operate on the logical range, so blocks left over from a previous larger capacity can no longer leak set bits past `len`
+- `BitSet` `Eq` / `ordered_eq()` / `fingerprint()` now ignore storage blocks beyond `ceil(len / 64)`, making logically equal sets compare and fingerprint identically regardless of capacity history; comparison is symmetric and no longer traps on arrays of different lengths
+- `BitSet::from_indices([])` now returns a zero-length bit set instead of length 1
+- `SortedMap::from_sorted_entries()` copies the caller's array, preventing later caller mutations from corrupting the map's sorted invariant
+- `IndexMap::drain()` evaluates the predicate exactly once per entry and rebuilds the index in a single pass
+
+### Changed
+
+- README metrics refreshed: 5,308 non-blank source lines; per-file line counts synced with the current tree
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

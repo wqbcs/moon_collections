@@ -799,8 +799,26 @@ pub fn[K : Hash + Eq, V] IndexMap::drain(
   self : IndexMap[K, V],
   pred : (K, V) -> Bool,
 ) -> IndexMap[K, V] {
-  let drained = IndexMap::filter(self, pred)
-  IndexMap::retain(self, fn(k : K, v : V) -> Bool { !pred(k, v) })
+  let drained = IndexMap::new()
+  let kept : Array[Entry[K, V]] = []
+  let mut i = 0
+  while i < self.entries.length() {
+    let entry = self.entries[i]
+    if pred(entry.key, entry.value) {
+      ignore(IndexMap::insert(drained, entry.key, entry.value))
+    } else {
+      kept.push(entry)
+    }
+    i = i + 1
+  }
+  self.fp_dirty = true
+  self.entries = kept
+  self.indices = @hashmap.HashMap([])
+  let mut j = 0
+  while j < kept.length() {
+    self.indices.set(kept[j].key, j)
+    j = j + 1
+  }
   drained
 }
 

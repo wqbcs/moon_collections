@@ -8,6 +8,15 @@ test "ringbuffer_push_pop" {
   assert_true(rb.pop_front() == Some(1))
   assert_true(rb.pop_front() == Some(2))
   assert_true(rb.len() == 1)
+  // Drain through the back, then refill: head/tail must realign when empty.
+  ignore(rb.push_back(4))
+  assert_true(rb.pop_back() == Some(4))
+  assert_true(rb.pop_back() == Some(3))
+  assert_true(rb.is_empty())
+  ignore(rb.push_back(5))
+  assert_true(rb.front() == Some(5))
+  assert_true(rb.back() == Some(5))
+  assert_true(rb.len() == 1)
 }
 
 ///|

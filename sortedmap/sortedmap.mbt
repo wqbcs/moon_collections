@@ -29,10 +29,20 @@ pub fn[K : Compare, V] SortedMap::from_array(
 }
 
 ///|
+/// Builds a map from entries that are already sorted by key and contain no
+/// duplicate keys. The array is copied; the caller keeps ownership of its
+/// array. Passing unsorted or duplicated entries violates the precondition
+/// and makes binary-search lookups incorrect.
 pub fn[K, V] SortedMap::from_sorted_entries(
   entries : Array[(K, V)],
 ) -> SortedMap[K, V] {
-  { entries, fp_cache: 0UL, fp_dirty: true }
+  let copied : Array[(K, V)] = []
+  let mut i = 0
+  while i < entries.length() {
+    copied.push(entries[i])
+    i = i + 1
+  }
+  { entries: copied, fp_cache: 0UL, fp_dirty: true }
 }
 
 ///|

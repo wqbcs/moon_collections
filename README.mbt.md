@@ -17,7 +17,7 @@
     <img src="https://img.shields.io/badge/warnings-0_✓-success" alt="zero warnings"/>
     <img src="https://img.shields.io/badge/MoonBit-%E2%89%A50.10.3-blueviolet" alt="MoonBit ≥0.10.3"/>
     <img src="https://img.shields.io/badge/license-Apache_2.0-green" alt="Apache 2.0"/>
-    <img src="https://img.shields.io/badge/LOC-5,226-blue" alt="5,226 LOC"/>
+    <img src="https://img.shields.io/badge/LOC-5,308-blue" alt="5,308 LOC"/>
     <img src="https://img.shields.io/badge/structures-13-important" alt="13 structures"/>
     <img src="https://img.shields.io/badge/coverage-1,400_runs-success" alt="1,400 runs"/>
     <img src="https://img.shields.io/badge/audit-passing-success" alt="adversarial audit"/>
@@ -67,7 +67,7 @@
 │       Same Input → Same Output → Same Fingerprint → ALWAYS       │
 │                                                                  │
 │   📦 交付物：13 种数据结构 · 2 个开放特征 · 350 个测试           │
-│          4 后端全覆盖 · 5,226 行源码 · 零警告 · CI/CD 完备        │
+│          4 后端全覆盖 · 5,308 行源码 · 零警告 · CI/CD 完备        │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -114,10 +114,10 @@
 📚  13 种数据结构              🔬  350 个测试用例
 🔗  2 个开放特征（open trait）  🖥️  4 个后端全覆盖
 🧬  FNV-1a 指纹算法             🌐  WASM / WASM-GC / JS / Native
-⚡  惰性缓存 O(1) 访问           📏  5,226 行 MoonBit 源码
+⚡  惰性缓存 O(1) 访问           📏  5,308 行 MoonBit 源码
 🚫  0 警告（--deny-warn）        🎯  1,400 次运行全部通过
 📦  已发布到 mooncakes.io        🔒  pre-commit 三重门
-🛡️  CI/CD 五步流水线             📖  435 行 README 双版本
+🛡️  CI/CD 五步流水线             📖  798 行 README 双版本
 ```
 
 ---
@@ -477,7 +477,7 @@ pub(open) trait Deterministic: Collection {
 ├── 📦 16 个包（15 个库包 + 1 个可执行演示）
 ├── 📄 36 个 `.mbt` 文件（18 源码 + 18 测试）
 ├── 🧪 18 个测试文件（16 黑盒 + 2 白盒）
-└── 📏 5,226 行非空 MoonBit 源码
+└── 📏 5,308 行非空 MoonBit 源码
 
 🔍 代码质量
 ├── 🚫 0 个未使用导入（--deny-warn 验证）
@@ -527,7 +527,7 @@ moon_collections 对照 OSC 2026 大赛验收标准逐条达标：
 
 | # | 验收标准 | 状态 | 证据 |
 |---|----------|:----:|------|
-| 1 | MoonBit 为主要实现语言 | ✅ | 5,226 行 MoonBit，零非 MoonBit 代码 |
+| 1 | MoonBit 为主要实现语言 | ✅ | 5,308 行 MoonBit，零非 MoonBit 代码 |
 | 2 | GitHub 公开可访问 | ✅ | [github.com/wqbcs/moon_collections](https://github.com/wqbcs/moon_collections) |
 | 3 | 源码结构清晰，核心功能完成 | ✅ | 15 个库包按功能分目录，无循环依赖 |
 | 4 | README 完整可复现 | ✅ | 本文档 + `docs/` 设计文档与确定性规范 |
@@ -536,7 +536,7 @@ moon_collections 对照 OSC 2026 大赛验收标准逐条达标：
 | 7 | 完整测试覆盖核心路径 | ✅ | 350 测试 × 4 后端，全部通过 |
 | **8** | **已发布到 mooncakes.io** | **✅** | **`moon add wqbcs/moon_collections`** |
 | 9 | OSI 许可证 | ✅ | Apache 2.0 |
-| 10 | 有效代码行数 | ✅ | 5,226 行 |
+| 10 | 有效代码行数 | ✅ | 5,308 行 |
 | 11 | 合理提交记录 | ✅ | 40+ 有意义的提交 |
 | **⭐** | **`moon check --deny-warn`** | **✅** | **零警告** |
 | **⭐** | **`moon fmt && git diff --exit-code`** | **✅** | **格式一致** |
@@ -622,17 +622,17 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 │   └── fingerprint_test.mbt              哈希单元测试
 │
 ├── indexmap/                             📖 核心有序映射
-│   ├── indexmap.mbt                      IndexMap[K,V]（824 行，38 个公开方法）
+│   ├── indexmap.mbt                      IndexMap[K,V]（791 行，54 个公开方法）
 │   ├── indexset.mbt                      IndexSet[K]（基于 IndexMap 包装）
 │   └── indexmap_test.mbt                 + indexset_test.mbt
 │
 ├── bitmask/                              🟦 位运算家族
 │   ├── bitflags.mbt                      BitFlags（64-bit 标志）
-│   ├── bitset.mbt                        BitSet（稀疏位集，643 行）
+│   ├── bitset.mbt                        BitSet（稀疏位集，765 行）
 │   └── bitset_test.mbt                   + bitflags 测试
 │
 ├── counter/                              📊 频率分析
-│   ├── counter.mbt                       Counter[K]（316 行）
+│   ├── counter.mbt                       Counter[K]（285 行）
 │   └── counter_test.mbt
 │
 ├── defaultmap/                           🗺️ 默认值映射
@@ -644,7 +644,7 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 │   └── compactintmap_test.mbt
 │
 ├── sortedmap/                            📐 比较排序映射
-│   ├── sortedmap.mbt                     SortedMap[K,V]（483 行）
+│   ├── sortedmap.mbt                     SortedMap[K,V]（454 行）
 │   └── sortedmap_test.mbt
 │
 ├── sortedset/                            🔢 键序集合
@@ -653,15 +653,15 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 │   └── sortedset_wbtest.mbt              不变量白盒用例
 │
 ├── ringbuffer/                           🔄 环形缓冲区
-│   ├── ringbuffer.mbt                    RingBuffer[T]（509 行）
+│   ├── ringbuffer.mbt                    RingBuffer[T]（471 行）
 │   └── ringbuffer_test.mbt
 │
 ├── sparseset/                            ⚡ ECS 稀疏集
-│   ├── sparseset.mbt                     SparseSet[V]（312 行）
+│   ├── sparseset.mbt                     SparseSet[V]（289 行）
 │   └── sparseset_test.mbt
 │
 ├── disjointset/                          🔗 并查集
-│   ├── disjointset.mbt                   DisjointSet（321 行，指纹规范化）
+│   ├── disjointset.mbt                   DisjointSet（305 行，指纹规范化）
 │   └── disjointset_test.mbt
 │
 ├── diff/                                 📏 序列比较
