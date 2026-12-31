@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "wqbcs/moon_collections/defaultmap"
 
 import {
@@ -12,14 +12,16 @@ import {
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct DefaultMap[K, V] {
   map : @indexmap.IndexMap[K, V]
   default_fn : () -> V
-} derive(@debug.Debug)
+}
 pub fn[K : Hash + Eq, V] DefaultMap::clear(Self[K, V]) -> Unit
 pub fn[K : Hash + Eq, V] DefaultMap::contains(Self[K, V], K) -> Bool
 pub fn[K, V] DefaultMap::each(Self[K, V], (K, V) -> Unit) -> Unit
-pub fn[K, V] DefaultMap::each_entry(Self[K, V], (Int, K, V) -> Unit) -> Unit
+pub fn[K, V] DefaultMap::each_entry(Self[K, V], (Int32, K, V) -> Unit) -> Unit
+pub fn[K : Hash + Eq, V : Hash + Eq] DefaultMap::fingerprint(Self[K, V]) -> UInt64
 pub fn[K : Hash + Eq, V] DefaultMap::from_array(() -> V, Array[(K, V)]) -> Self[K, V]
 pub fn[K : Hash + Eq, V] DefaultMap::get(Self[K, V], K) -> V
 pub fn[K : Hash + Eq, V] DefaultMap::get_existing(Self[K, V], K) -> V?
@@ -29,8 +31,9 @@ pub fn[K, V] DefaultMap::is_empty(Self[K, V]) -> Bool
 pub fn[K, V] DefaultMap::iter(Self[K, V]) -> Iter[(K, V)]
 pub fn[K, V] DefaultMap::keys(Self[K, V]) -> Iter[K]
 pub fn[K, V] DefaultMap::keys_array(Self[K, V]) -> Array[K]
-pub fn[K, V] DefaultMap::len(Self[K, V]) -> Int
+pub fn[K, V] DefaultMap::len(Self[K, V]) -> Int32
 pub fn[K : Hash + Eq, V] DefaultMap::new(() -> V) -> Self[K, V]
+pub fn[K : Hash + Eq, V : Hash + Eq] DefaultMap::ordered_eq(Self[K, V], Self[K, V]) -> Bool
 pub fn[K : Hash + Eq, V] DefaultMap::remove(Self[K, V], K) -> V?
 pub fn[K : Hash + Eq, V] DefaultMap::retain(Self[K, V], (K, V) -> Bool) -> Unit
 pub fn[K : Hash + Eq, V] DefaultMap::update(Self[K, V], K, (V) -> V) -> Unit
@@ -42,4 +45,3 @@ pub impl[K : Hash + Eq, V : Hash + Eq] @traits.Deterministic for DefaultMap[K, V
 // Type aliases
 
 // Traits
-

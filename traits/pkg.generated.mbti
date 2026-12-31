@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "wqbcs/moon_collections/traits"
 
 // Values
@@ -11,7 +11,7 @@ package "wqbcs/moon_collections/traits"
 
 // Traits
 pub(open) trait Collection {
-  fn len(Self) -> Int
+  fn len(Self) -> Int32
   fn is_empty(Self) -> Bool
 }
 
@@ -19,4 +19,3 @@ pub(open) trait Deterministic : Collection {
   fn fingerprint(Self) -> UInt64
   fn ordered_eq(Self, Self) -> Bool
 }
-

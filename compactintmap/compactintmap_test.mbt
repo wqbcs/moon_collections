@@ -38,9 +38,9 @@ test "compactintmap_remove" {
 ///|
 test "compactintmap_update" {
   let m = @compactintmap.CompactIntMap::from_array([(1, 10), (2, 20)])
-  assert_true(m.update(1, fn(v : Int) -> Int { v * 3 }))
+  assert_true(m.update(1, fn(v : Int32) -> Int32 { v * 3 }))
   assert_true(m.get(1) == Some(30))
-  assert_true(!m.update(99, fn(v : Int) -> Int { v }))
+  assert_true(!m.update(99, fn(v : Int32) -> Int32 { v }))
 }
 
 ///|
@@ -57,7 +57,7 @@ test "compactintmap_overwrite" {
 test "compactintmap_each" {
   let m = @compactintmap.CompactIntMap::from_array([(1, 10), (2, 20), (3, 30)])
   let mut sum = 0
-  m.each(fn(_k : Int, v : Int) -> Unit { sum = sum + v })
+  m.each(fn(_k : Int32, v : Int32) -> Unit { sum = sum + v })
   assert_true(sum == 60)
 }
 
@@ -111,8 +111,8 @@ test "compactintmap_each_key_order" {
     (1, "a"),
     (3, "c"),
   ])
-  let keys : Array[Int] = []
-  m.each(fn(k : Int, _v : String) -> Unit { keys.push(k) })
+  let keys : Array[Int32] = []
+  m.each(fn(k : Int32, _v : String) -> Unit { keys.push(k) })
   assert_true(keys == [1, 3, 5])
 }
 
@@ -120,7 +120,7 @@ test "compactintmap_each_key_order" {
 test "compactintmap_each_empty" {
   let m = @compactintmap.CompactIntMap::new()
   let mut called = false
-  m.each(fn(_k : Int, _v : Int) -> Unit { called = true })
+  m.each(fn(_k : Int32, _v : Int32) -> Unit { called = true })
   assert_true(!called)
 }
 
@@ -136,14 +136,19 @@ test "compactintmap_iter" {
 
 ///|
 test "compactintmap_iter_empty" {
-  let m : @compactintmap.CompactIntMap[Int] = @compactintmap.CompactIntMap::new()
+  let m : @compactintmap.CompactIntMap[Int32] = @compactintmap.CompactIntMap::new()
   let pairs = m.iter().to_array()
   assert_true(pairs.length() == 0)
 }
 
 ///|
 test "compactintmap_from_array_consistency" {
-  let pairs : Array[(Int, String)] = [(5, "e"), (1, "a"), (3, "c"), (1, "dup")]
+  let pairs : Array[(Int32, String)] = [
+    (5, "e"),
+    (1, "a"),
+    (3, "c"),
+    (1, "dup"),
+  ]
   let m = @compactintmap.CompactIntMap::from_array(pairs)
   assert_true(m.len() == 3)
   assert_true(m.get(1) == Some("dup"))
@@ -155,7 +160,7 @@ test "compactintmap_from_array_consistency" {
 
 ///|
 test "compactintmap_from_array_empty" {
-  let m : @compactintmap.CompactIntMap[Int] = @compactintmap.CompactIntMap::new()
+  let m : @compactintmap.CompactIntMap[Int32] = @compactintmap.CompactIntMap::new()
   assert_true(m.is_empty())
   assert_true(m.len() == 0)
 }
@@ -242,12 +247,12 @@ test "compactintmap_to_array_and_arrays" {
 test "compactintmap_get_or_insert_with" {
   let m = @compactintmap.CompactIntMap::new()
   let mut called = false
-  let v1 = m.get_or_insert_with(1, fn() -> Int {
+  let v1 = m.get_or_insert_with(1, fn() -> Int32 {
     called = true
     42
   })
   assert_true(v1 == 42)
   assert_true(called)
-  let v2 = m.get_or_insert_with(1, fn() -> Int { 99 })
+  let v2 = m.get_or_insert_with(1, fn() -> Int32 { 99 })
   assert_true(v2 == 42)
 }

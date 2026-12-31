@@ -349,7 +349,7 @@ moon run cmd/main
 ```moonbit nocheck
 ///|
 pub(open) trait Collection {
-  fn len(Self) -> Int
+  fn len(Self) -> Int32
   fn is_empty(Self) -> Bool
 }
 

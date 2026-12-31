@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "wqbcs/moon_collections"
 
 import {
@@ -17,19 +17,19 @@ import {
 }
 
 // Values
-pub fn[T : @traits.Collection] collection_len(T) -> Int
+pub fn[T : @traits.Collection] collection_len(T) -> Int32
 
-pub fn edit_distance(Array[Int], Array[Int]) -> Int
+pub fn edit_distance(Array[Int32], Array[Int32]) -> Int32
 
-pub fn fingerprint_ints(Array[Int]) -> UInt64
+pub fn fingerprint_ints(Array[Int32]) -> UInt64
 
 pub fn fingerprint_strings(Array[String]) -> UInt64
 
-pub fn lcs_length(Array[Int], Array[Int]) -> Int
+pub fn lcs_length(Array[Int32], Array[Int32]) -> Int32
 
 pub fn new_bit_flags() -> @bitmask.BitFlags
 
-pub fn new_bit_set(Int) -> @bitmask.BitSet
+pub fn new_bit_set(Int32) -> @bitmask.BitSet
 
 pub fn[V] new_compact_int_map() -> @compactintmap.CompactIntMap[V]
 
@@ -37,13 +37,13 @@ pub fn[K : Hash + Eq] new_counter() -> @counter.Counter[K]
 
 pub fn[K : Hash + Eq, V] new_default_map(() -> V) -> @defaultmap.DefaultMap[K, V]
 
-pub fn new_disjoint_set(Int) -> @disjointset.DisjointSet
+pub fn new_disjoint_set(Int32) -> @disjointset.DisjointSet
 
 pub fn[K : Hash + Eq, V] new_index_map() -> @indexmap.IndexMap[K, V]
 
 pub fn[K : Hash + Eq] new_index_set() -> @indexmap.IndexSet[K]
 
-pub fn[T] new_ring_buffer(Int) -> @ringbuffer.RingBuffer[T]
+pub fn[T] new_ring_buffer(Int32) -> @ringbuffer.RingBuffer[T]
 
 pub fn new_rolling_fingerprint() -> @fingerprint.RollingFingerprint
 
@@ -51,7 +51,7 @@ pub fn[K, V] new_sorted_map() -> @sortedmap.SortedMap[K, V]
 
 pub fn[K] new_sorted_set() -> @sortedset.SortedSet[K]
 
-pub fn[V] new_sparse_set(Int) -> @sparseset.SparseSet[V]
+pub fn[V] new_sparse_set(Int32) -> @sparseset.SparseSet[V]
 
 pub fn[K : Hash + Eq, V] to_index_map(@sortedmap.SortedMap[K, V]) -> @indexmap.IndexMap[K, V]
 
@@ -68,4 +68,3 @@ pub fn[K : Compare] to_sorted_set(@indexmap.IndexSet[K]) -> @sortedset.SortedSet
 // Type aliases
 
 // Traits
-

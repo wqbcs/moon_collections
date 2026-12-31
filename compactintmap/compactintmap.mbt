@@ -1,18 +1,19 @@
 ///|
+#derive(Debug)
 pub struct CompactIntMap[V] {
-  mut entries : Array[(Int, V)]
+  mut entries : Array[(Int32, V)]
   mut fp_cache : UInt64
   mut fp_dirty : Bool
-} derive(Debug)
+}
 
 ///|
 pub fn[V] CompactIntMap::new() -> CompactIntMap[V] {
-  { entries: [], fp_cache: 0UL, fp_dirty: true }
+  { entries: [], fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
 pub fn[V] CompactIntMap::from_array(
-  pairs : Array[(Int, V)],
+  pairs : Array[(Int32, V)],
 ) -> CompactIntMap[V] {
   let m = CompactIntMap::new()
   let mut i = 0
@@ -30,7 +31,10 @@ pub fn[V] CompactIntMap::clone(self : CompactIntMap[V]) -> CompactIntMap[V] {
 }
 
 ///|
-fn[V] CompactIntMap::binary_search(self : CompactIntMap[V], key : Int) -> Int {
+fn[V] CompactIntMap::binary_search(
+  self : CompactIntMap[V],
+  key : Int32,
+) -> Int32 {
   let mut lo = 0
   let mut hi = self.entries.length() - 1
   while lo <= hi {
@@ -50,7 +54,7 @@ fn[V] CompactIntMap::binary_search(self : CompactIntMap[V], key : Int) -> Int {
 ///|
 pub fn[V] CompactIntMap::insert(
   self : CompactIntMap[V],
-  key : Int,
+  key : Int32,
   value : V,
 ) -> V? {
   let idx = CompactIntMap::binary_search(self, key)
@@ -68,7 +72,7 @@ pub fn[V] CompactIntMap::insert(
 }
 
 ///|
-pub fn[V] CompactIntMap::get(self : CompactIntMap[V], key : Int) -> V? {
+pub fn[V] CompactIntMap::get(self : CompactIntMap[V], key : Int32) -> V? {
   let idx = CompactIntMap::binary_search(self, key)
   if idx >= 0 {
     let (_, v) = self.entries[idx]
@@ -79,12 +83,12 @@ pub fn[V] CompactIntMap::get(self : CompactIntMap[V], key : Int) -> V? {
 }
 
 ///|
-pub fn[V] CompactIntMap::contains(self : CompactIntMap[V], key : Int) -> Bool {
+pub fn[V] CompactIntMap::contains(self : CompactIntMap[V], key : Int32) -> Bool {
   CompactIntMap::binary_search(self, key) >= 0
 }
 
 ///|
-pub fn[V] CompactIntMap::len(self : CompactIntMap[V]) -> Int {
+pub fn[V] CompactIntMap::len(self : CompactIntMap[V]) -> Int32 {
   self.entries.length()
 }
 
@@ -94,7 +98,7 @@ pub fn[V] CompactIntMap::is_empty(self : CompactIntMap[V]) -> Bool {
 }
 
 ///|
-pub fn[V] CompactIntMap::remove(self : CompactIntMap[V], key : Int) -> V? {
+pub fn[V] CompactIntMap::remove(self : CompactIntMap[V], key : Int32) -> V? {
   let idx = CompactIntMap::binary_search(self, key)
   if idx >= 0 {
     let (_, v) = self.entries[idx]
@@ -109,7 +113,7 @@ pub fn[V] CompactIntMap::remove(self : CompactIntMap[V], key : Int) -> V? {
 ///|
 pub fn[V] CompactIntMap::get_or_insert(
   self : CompactIntMap[V],
-  key : Int,
+  key : Int32,
   default : V,
 ) -> V {
   let idx = CompactIntMap::binary_search(self, key)
@@ -127,7 +131,7 @@ pub fn[V] CompactIntMap::get_or_insert(
 ///|
 pub fn[V] CompactIntMap::get_or_insert_with(
   self : CompactIntMap[V],
-  key : Int,
+  key : Int32,
   default_fn : () -> V,
 ) -> V {
   let idx = CompactIntMap::binary_search(self, key)
@@ -144,7 +148,7 @@ pub fn[V] CompactIntMap::get_or_insert_with(
 }
 
 ///|
-pub fn[V] CompactIntMap::min_key(self : CompactIntMap[V]) -> Int? {
+pub fn[V] CompactIntMap::min_key(self : CompactIntMap[V]) -> Int32? {
   if self.entries.length() == 0 {
     None
   } else {
@@ -154,7 +158,7 @@ pub fn[V] CompactIntMap::min_key(self : CompactIntMap[V]) -> Int? {
 }
 
 ///|
-pub fn[V] CompactIntMap::max_key(self : CompactIntMap[V]) -> Int? {
+pub fn[V] CompactIntMap::max_key(self : CompactIntMap[V]) -> Int32? {
   if self.entries.length() == 0 {
     None
   } else {
@@ -164,37 +168,40 @@ pub fn[V] CompactIntMap::max_key(self : CompactIntMap[V]) -> Int? {
 }
 
 ///|
-pub fn[V] CompactIntMap::keys(self : CompactIntMap[V]) -> Iter[Int] {
-  self.entries.iter().map(fn(pair : (Int, V)) -> Int { pair.0 })
+pub fn[V] CompactIntMap::keys(self : CompactIntMap[V]) -> Iter[Int32] {
+  self.entries.iter().map(fn(pair : (Int32, V)) -> Int32 { pair.0 })
 }
 
 ///|
 pub fn[V] CompactIntMap::values(self : CompactIntMap[V]) -> Iter[V] {
-  self.entries.iter().map(fn(pair : (Int, V)) -> V { pair.1 })
+  self.entries.iter().map(fn(pair : (Int32, V)) -> V { pair.1 })
 }
 
 ///|
-pub fn[V] CompactIntMap::iter(self : CompactIntMap[V]) -> Iter[(Int, V)] {
+pub fn[V] CompactIntMap::iter(self : CompactIntMap[V]) -> Iter[(Int32, V)] {
   self.entries.iter()
 }
 
 ///|
-pub fn[V] CompactIntMap::to_array(self : CompactIntMap[V]) -> Array[(Int, V)] {
+pub fn[V] CompactIntMap::to_array(self : CompactIntMap[V]) -> Array[(Int32, V)] {
   self.entries.iter().to_array()
 }
 
 ///|
-pub fn[V] CompactIntMap::keys_array(self : CompactIntMap[V]) -> Array[Int] {
-  self.entries.iter().map(fn(pair : (Int, V)) -> Int { pair.0 }).to_array()
+pub fn[V] CompactIntMap::keys_array(self : CompactIntMap[V]) -> Array[Int32] {
+  self.entries.iter().map(fn(pair : (Int32, V)) -> Int32 { pair.0 }).to_array()
 }
 
 ///|
 pub fn[V] CompactIntMap::values_array(self : CompactIntMap[V]) -> Array[V] {
-  self.entries.iter().map(fn(pair : (Int, V)) -> V { pair.1 }).to_array()
+  self.entries.iter().map(fn(pair : (Int32, V)) -> V { pair.1 }).to_array()
 }
 
 ///|
-pub fn[V] CompactIntMap::floor_key(self : CompactIntMap[V], key : Int) -> Int? {
+pub fn[V] CompactIntMap::floor_key(
+  self : CompactIntMap[V],
+  key : Int32,
+) -> Int32? {
   if self.entries.length() == 0 {
     return None
   }
@@ -212,7 +219,10 @@ pub fn[V] CompactIntMap::floor_key(self : CompactIntMap[V], key : Int) -> Int? {
 }
 
 ///|
-pub fn[V] CompactIntMap::ceil_key(self : CompactIntMap[V], key : Int) -> Int? {
+pub fn[V] CompactIntMap::ceil_key(
+  self : CompactIntMap[V],
+  key : Int32,
+) -> Int32? {
   if self.entries.length() == 0 {
     return None
   }
@@ -228,7 +238,7 @@ pub fn[V] CompactIntMap::ceil_key(self : CompactIntMap[V], key : Int) -> Int? {
 ///|
 pub fn[V] CompactIntMap::each(
   self : CompactIntMap[V],
-  f : (Int, V) -> Unit,
+  f : (Int32, V) -> Unit,
 ) -> Unit {
   let mut i = 0
   while i < self.entries.length() {
@@ -247,9 +257,9 @@ pub fn[V] CompactIntMap::clear(self : CompactIntMap[V]) -> Unit {
 ///|
 pub fn[V] CompactIntMap::retain(
   self : CompactIntMap[V],
-  pred : (Int, V) -> Bool,
+  pred : (Int32, V) -> Bool,
 ) -> Unit {
-  let new_entries : Array[(Int, V)] = []
+  let new_entries : Array[(Int32, V)] = []
   let mut i = 0
   while i < self.entries.length() {
     let (k, v) = self.entries[i]
@@ -265,7 +275,7 @@ pub fn[V] CompactIntMap::retain(
 ///|
 pub fn[V] CompactIntMap::update(
   self : CompactIntMap[V],
-  key : Int,
+  key : Int32,
   f : (V) -> V,
 ) -> Bool {
   let idx = CompactIntMap::binary_search(self, key)
@@ -280,7 +290,7 @@ pub fn[V] CompactIntMap::update(
 }
 
 ///|
-pub impl[V] @traits.Collection for CompactIntMap[V] with fn len(self) -> Int {
+pub impl[V] @traits.Collection for CompactIntMap[V] with fn len(self) -> Int32 {
   self.entries.length()
 }
 
@@ -301,7 +311,7 @@ pub impl[V : Hash + Eq] @traits.Deterministic for CompactIntMap[V] with fn finge
   while i < self.entries.length() {
     h = @fp.fnv1a_hash_int(i, h)
     h = @fp.fnv1a_hash_int(self.entries[i].0, h)
-    h = @fp.fnv1a_hash_int(self.entries[i].1.hash(), h)
+    h = @fp.fnv1a_hash_int(Hash::hash(self.entries[i].1), h)
     i = i + 1
   }
   self.fp_cache = h
@@ -334,3 +344,6 @@ pub impl[V : Eq] Eq for CompactIntMap[V] with fn equal(
   }
   true
 }
+
+///|
+pub extend CompactIntMap with @traits.Deterministic::{fingerprint, ordered_eq}

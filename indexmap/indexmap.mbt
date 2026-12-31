@@ -1,20 +1,21 @@
 ///|
+#derive(Debug, Eq)
 pub struct Entry[K, V] {
   key : K
   value : V
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct IndexMap[K, V] {
   mut entries : Array[Entry[K, V]]
-  mut indices : @hashmap.HashMap[K, Int]
+  mut indices : @hashmap.HashMap[K, Int32]
   mut fp_cache : UInt64
   mut fp_dirty : Bool
 }
 
 ///|
 pub impl[K : Debug, V : Debug] Debug for IndexMap[K, V] with fn to_repr(self) -> Repr {
-  Repr::ctor("IndexMap", [(Some("entries"), to_repr(self.entries))])
+  Repr::ctor("IndexMap", [(Some("entries"), Repr(self.entries))])
 }
 
 ///|
@@ -28,7 +29,7 @@ pub fn[K : Hash + Eq, V] IndexMap::new() -> IndexMap[K, V] {
 }
 
 ///|
-pub fn[K, V] IndexMap::len(self : IndexMap[K, V]) -> Int {
+pub fn[K, V] IndexMap::len(self : IndexMap[K, V]) -> Int32 {
   self.entries.length()
 }
 
@@ -47,12 +48,12 @@ pub fn[K : Hash + Eq, V] IndexMap::insert(
   match self.indices.get(key) {
     Some(idx) => {
       let old = self.entries[idx].value
-      self.entries[idx] = { key, value }
+      self.entries[idx] = { key, value, }
       Some(old)
     }
     None => {
       let idx = self.entries.length()
-      self.entries.push({ key, value })
+      self.entries.push({ key, value, })
       self.indices.set(key, idx)
       None
     }
@@ -79,12 +80,15 @@ pub fn[K : Hash + Eq, V] IndexMap::contains(
 pub fn[K : Hash + Eq, V] IndexMap::get_index_of(
   self : IndexMap[K, V],
   key : K,
-) -> Int? {
+) -> Int32? {
   self.indices.get(key)
 }
 
 ///|
-pub fn[K, V] IndexMap::get_index(self : IndexMap[K, V], index : Int) -> (K, V)? {
+pub fn[K, V] IndexMap::get_index(
+  self : IndexMap[K, V],
+  index : Int32,
+) -> (K, V)? {
   if index >= 0 && index < self.entries.length() {
     let entry = self.entries[index]
     Some((entry.key, entry.value))
@@ -94,7 +98,7 @@ pub fn[K, V] IndexMap::get_index(self : IndexMap[K, V], index : Int) -> (K, V)? 
 }
 
 ///|
-pub fn[K, V] IndexMap::get_key_at(self : IndexMap[K, V], index : Int) -> K? {
+pub fn[K, V] IndexMap::get_key_at(self : IndexMap[K, V], index : Int32) -> K? {
   if index >= 0 && index < self.entries.length() {
     Some(self.entries[index].key)
   } else {
@@ -103,7 +107,7 @@ pub fn[K, V] IndexMap::get_key_at(self : IndexMap[K, V], index : Int) -> K? {
 }
 
 ///|
-pub fn[K, V] IndexMap::get_value_at(self : IndexMap[K, V], index : Int) -> V? {
+pub fn[K, V] IndexMap::get_value_at(self : IndexMap[K, V], index : Int32) -> V? {
   if index >= 0 && index < self.entries.length() {
     Some(self.entries[index].value)
   } else {
@@ -138,7 +142,7 @@ pub fn[K : Hash + Eq, V] IndexMap::swap_remove(
 // Shared internal: remove entry at index, return it. Used by shift_remove and remove_entry.
 fn[K : Hash + Eq, V] IndexMap::shift_remove_at(
   self : IndexMap[K, V],
-  idx : Int,
+  idx : Int32,
 ) -> Entry[K, V] {
   let removed = self.entries[idx]
   ignore(self.entries.remove(idx))
@@ -174,7 +178,7 @@ pub fn[K : Hash + Eq, V] IndexMap::shift_remove(
 ///|
 pub fn[K : Hash + Eq, V] IndexMap::swap_remove_index(
   self : IndexMap[K, V],
-  index : Int,
+  index : Int32,
 ) -> (K, V)? {
   self.fp_dirty = true
   if index < 0 || index >= self.entries.length() {
@@ -195,7 +199,7 @@ pub fn[K : Hash + Eq, V] IndexMap::swap_remove_index(
 ///|
 pub fn[K : Hash + Eq, V] IndexMap::shift_remove_index(
   self : IndexMap[K, V],
-  index : Int,
+  index : Int32,
 ) -> (K, V)? {
   self.fp_dirty = true
   if index < 0 || index >= self.entries.length() {
@@ -294,7 +298,8 @@ pub fn[K : Hash + Eq, V] IndexMap::op_index(
 }
 
 ///|
-pub fn[K : Hash + Eq, V] IndexMap::op_set(
+#alias("_[_]=_")
+pub fn[K : Hash + Eq, V] IndexMap::set(
   self : IndexMap[K, V],
   key : K,
   value : V,
@@ -437,7 +442,7 @@ pub fn[K : Hash + Eq, V] IndexMap::clone(
     new_indices.set(new_entries[i].key, i)
     i = i + 1
   }
-  { entries: new_entries, indices: new_indices, fp_cache: 0UL, fp_dirty: true }
+  { entries: new_entries, indices: new_indices, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -505,7 +510,7 @@ pub fn[K : Hash + Eq, V] IndexMap::get_or_insert(
     None => {
       self.fp_dirty = true
       let idx = self.entries.length()
-      self.entries.push({ key, value: default })
+      self.entries.push({ key, value: default, })
       self.indices.set(key, idx)
       default
     }
@@ -524,7 +529,7 @@ pub fn[K : Hash + Eq, V] IndexMap::get_or_insert_with(
       self.fp_dirty = true
       let value = default_fn()
       let idx = self.entries.length()
-      self.entries.push({ key, value })
+      self.entries.push({ key, value, })
       self.indices.set(key, idx)
       value
     }
@@ -544,7 +549,7 @@ pub fn[K : Hash + Eq, V] IndexMap::insert_before(
       match self.indices.get(key) {
         Some(_) => false
         None => {
-          self.entries.insert(target_idx, { key, value })
+          self.entries.insert(target_idx, { key, value, })
           self.indices.set(key, target_idx)
           let mut i = target_idx + 1
           while i < self.entries.length() {
@@ -572,7 +577,7 @@ pub fn[K : Hash + Eq, V] IndexMap::insert_after(
         Some(_) => false
         None => {
           let insert_idx = target_idx + 1
-          self.entries.insert(insert_idx, { key, value })
+          self.entries.insert(insert_idx, { key, value, })
           self.indices.set(key, insert_idx)
           let mut i = insert_idx + 1
           while i < self.entries.length() {
@@ -591,8 +596,8 @@ pub fn[K : Hash + Eq + Compare, V] IndexMap::sort_keys(
   self : IndexMap[K, V],
 ) -> Unit {
   self.fp_dirty = true
-  self.entries.sort_by(fn(a : Entry[K, V], b : Entry[K, V]) -> Int {
-    a.key.compare(b.key)
+  self.entries.sort_by(fn(a : Entry[K, V], b : Entry[K, V]) -> Int32 {
+    Compare::compare(a.key, b.key)
   })
   let mut i = 0
   while i < self.entries.length() {
@@ -604,8 +609,8 @@ pub fn[K : Hash + Eq + Compare, V] IndexMap::sort_keys(
 ///|
 pub fn[K : Hash + Eq, V] IndexMap::swap_indices(
   self : IndexMap[K, V],
-  a : Int,
-  b : Int,
+  a : Int32,
+  b : Int32,
 ) -> Bool {
   self.fp_dirty = true
   if a < 0 || a >= self.entries.length() {
@@ -635,7 +640,7 @@ pub fn[K : Hash + Eq, V] IndexMap::update(
   self.fp_dirty = true
   match self.indices.get(key) {
     Some(idx) => {
-      self.entries[idx] = { key, value: f(self.entries[idx].value) }
+      self.entries[idx] = { key, value: f(self.entries[idx].value), }
       true
     }
     None => false
@@ -653,12 +658,12 @@ pub fn[K : Hash + Eq, V] IndexMap::update_or_insert(
   match self.indices.get(key) {
     Some(idx) => {
       let new_value = f(self.entries[idx].value)
-      self.entries[idx] = { key, value: new_value }
+      self.entries[idx] = { key, value: new_value, }
       new_value
     }
     None => {
       let idx = self.entries.length()
-      self.entries.push({ key, value: default })
+      self.entries.push({ key, value: default, })
       self.indices.set(key, idx)
       default
     }
@@ -682,7 +687,7 @@ pub fn[K : Hash + Eq, V] IndexMap::remove_entry(
 }
 
 ///|
-pub impl[K, V] @traits.Collection for IndexMap[K, V] with fn len(self) -> Int {
+pub impl[K, V] @traits.Collection for IndexMap[K, V] with fn len(self) -> Int32 {
   self.entries.length()
 }
 
@@ -700,8 +705,8 @@ pub impl[K : Hash + Eq, V : Hash + Eq] @traits.Deterministic for IndexMap[K, V] 
     let mut i = 0
     while i < self.entries.length() {
       h = @fp.fnv1a_hash_int(i, h)
-      h = @fp.fnv1a_hash_int(self.entries[i].key.hash(), h)
-      h = @fp.fnv1a_hash_int(self.entries[i].value.hash(), h)
+      h = @fp.fnv1a_hash_int(Hash::hash(self.entries[i].key), h)
+      h = @fp.fnv1a_hash_int(Hash::hash(self.entries[i].value), h)
       i = i + 1
     }
     self.fp_cache = h
@@ -851,3 +856,6 @@ pub fn[K : Hash + Eq, V] IndexMap::has_any(
   }
   false
 }
+
+///|
+pub extend IndexMap with @traits.Deterministic::{fingerprint, ordered_eq}

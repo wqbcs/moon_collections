@@ -47,11 +47,11 @@ test "shift_remove_preserves_order_invariant" {
 ///|
 test "empty_fingerprint_equals_fnv_basis" {
   let basis = @fp.fnv_offset_basis
-  let m : @indexmap.IndexMap[String, Int] = @indexmap.IndexMap::new()
+  let m : @indexmap.IndexMap[String, Int32] = @indexmap.IndexMap::new()
   assert_true(m.fingerprint() == basis)
   let s : @indexmap.IndexSet[String] = @indexmap.IndexSet::new()
   assert_true(s.fingerprint() == basis)
-  let sm : @sortedmap.SortedMap[Int, Int] = @sortedmap.SortedMap::new()
+  let sm : @sortedmap.SortedMap[Int32, Int32] = @sortedmap.SortedMap::new()
   assert_true(sm.fingerprint() == basis)
 }
 
@@ -170,16 +170,16 @@ test "cross_structure_composability" {
   ignore(im.insert(2, 20))
   let c = @counter.Counter::from_array([1, 1, 2])
   assert_true(im.fingerprint() != c.fingerprint())
-  let filtered = im.filter(fn(_k : Int, v : Int) -> Bool { v > 10 })
+  let filtered = im.filter(fn(_k : Int32, v : Int32) -> Bool { v > 10 })
   assert_true(filtered.len() == 1)
   assert_true(filtered.contains(2))
 }
 
 ///|
 test "defaultmap_fingerprint_deterministic" {
-  let dm1 = @defaultmap.DefaultMap::new(fn() -> Int { 0 })
+  let dm1 = @defaultmap.DefaultMap::new(fn() -> Int32 { 0 })
   ignore(dm1.insert("a", 1))
-  let dm2 = @defaultmap.DefaultMap::new(fn() -> Int { 0 })
+  let dm2 = @defaultmap.DefaultMap::new(fn() -> Int32 { 0 })
   ignore(dm2.insert("a", 1))
   assert_true(dm1.fingerprint() == dm2.fingerprint())
 }
@@ -187,15 +187,15 @@ test "defaultmap_fingerprint_deterministic" {
 ///|
 test "all_empty_fingerprints_are_fnv_basis" {
   let basis = @fp.fnv_offset_basis
-  let im : @indexmap.IndexMap[String, Int] = @indexmap.IndexMap::new()
+  let im : @indexmap.IndexMap[String, Int32] = @indexmap.IndexMap::new()
   assert_true(im.fingerprint() == basis)
   let idxs : @indexmap.IndexSet[String] = @indexmap.IndexSet::new()
   assert_true(idxs.fingerprint() == basis)
-  let sm : @sortedmap.SortedMap[Int, Int] = @sortedmap.SortedMap::new()
+  let sm : @sortedmap.SortedMap[Int32, Int32] = @sortedmap.SortedMap::new()
   assert_true(sm.fingerprint() == basis)
-  let cim : @compactintmap.CompactIntMap[Int] = @compactintmap.CompactIntMap::new()
+  let cim : @compactintmap.CompactIntMap[Int32] = @compactintmap.CompactIntMap::new()
   assert_true(cim.fingerprint() == basis)
-  let dm : @defaultmap.DefaultMap[String, Int] = @defaultmap.DefaultMap::new(fn() -> Int {
+  let dm : @defaultmap.DefaultMap[String, Int32] = @defaultmap.DefaultMap::new(fn() -> Int32 {
     0
   })
   assert_true(dm.fingerprint() == basis)

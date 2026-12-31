@@ -1,51 +1,51 @@
 ///|
 test "factory_functions_work" {
-  let m = new_index_map()
+  let m = @moon_collections.new_index_map()
   ignore(m.insert("key", 42))
   assert_true(m.len() == 1)
-  let bs = new_bit_set(64)
+  let bs = @moon_collections.new_bit_set(64)
   bs.set(3)
   assert_true(bs.contains(3))
-  let bf = new_bit_flags()
+  let bf = @moon_collections.new_bit_flags()
   assert_true(bf.is_empty())
-  let dm = new_default_map(fn() -> Int { 0 })
+  let dm = @moon_collections.new_default_map(fn() -> Int32 { 0 })
   assert_true(dm.get("x") == 0)
-  let cim = new_compact_int_map()
+  let cim = @moon_collections.new_compact_int_map()
   ignore(cim.insert(1, "a"))
   assert_true(cim.get(1) == Some("a"))
-  let ds = new_disjoint_set(5)
+  let ds = @moon_collections.new_disjoint_set(5)
   assert_true(ds.component_count() == 5)
-  let rf = new_rolling_fingerprint()
+  let rf = @moon_collections.new_rolling_fingerprint()
   rf.update_int(42)
   assert_true(rf.count() == 1)
-  let rb = new_ring_buffer(4)
+  let rb = @moon_collections.new_ring_buffer(4)
   ignore(rb.push_back(1))
   assert_true(rb.len() == 1)
-  let ss = new_sparse_set(10)
+  let ss = @moon_collections.new_sparse_set(10)
   ignore(ss.insert(5, "v"))
   assert_true(ss.contains(5))
-  let sm = new_sorted_map()
+  let sm = @moon_collections.new_sorted_map()
   ignore(sm.insert(3, "c"))
   assert_true(sm.get(3) == Some("c"))
 }
 
 ///|
 test "collection_len_trait_dispatch" {
-  let m = new_index_map()
+  let m = @moon_collections.new_index_map()
   ignore(m.insert("a", 1))
-  assert_true(collection_len(m) == 1)
+  assert_true(@moon_collections.collection_len(m) == 1)
 }
 
 ///|
 test "diff_functions" {
-  assert_true(lcs_length([1, 2, 3], [1, 3]) == 2)
-  assert_true(edit_distance([1, 2], [1, 3]) == 1)
+  assert_true(@moon_collections.lcs_length([1, 2, 3], [1, 3]) == 2)
+  assert_true(@moon_collections.edit_distance([1, 2], [1, 3]) == 1)
 }
 
 ///|
 test "empty_collections_edge_cases" {
   // Empty IndexMap
-  let m : @indexmap.IndexMap[String, Int] = @indexmap.IndexMap::new()
+  let m : @indexmap.IndexMap[String, Int32] = @indexmap.IndexMap::new()
   assert_true(m.len() == 0)
   assert_true(m.is_empty())
   assert_true(m.first() == None)
@@ -55,7 +55,7 @@ test "empty_collections_edge_cases" {
   assert_true(m.pop_back() == None)
 
   // Empty IndexSet
-  let s : @indexmap.IndexSet[Int] = @indexmap.IndexSet::new()
+  let s : @indexmap.IndexSet[Int32] = @indexmap.IndexSet::new()
   assert_true(s.is_empty())
   assert_true(!s.contains(0))
   assert_true(s.pop_front() == None)
@@ -70,7 +70,7 @@ test "empty_collections_edge_cases" {
   assert_true(!bs.contains(0))
 
   // Empty RingBuffer
-  let rb : @ringbuffer.RingBuffer[Int] = @ringbuffer.RingBuffer::new(4)
+  let rb : @ringbuffer.RingBuffer[Int32] = @ringbuffer.RingBuffer::new(4)
   assert_true(rb.len() == 0)
   assert_true(rb.front() == None)
   assert_true(rb.back() == None)
@@ -78,7 +78,7 @@ test "empty_collections_edge_cases" {
   assert_true(rb.pop_back() == None)
 
   // Empty SortedMap
-  let sm : @sortedmap.SortedMap[Int, String] = @sortedmap.SortedMap::new()
+  let sm : @sortedmap.SortedMap[Int32, String] = @sortedmap.SortedMap::new()
   assert_true(sm.min_key() == None)
   assert_true(sm.max_key() == None)
   assert_true(sm.floor(5) == None)
@@ -98,7 +98,7 @@ test "empty_collections_edge_cases" {
 ///|
 test "single_element_operations" {
   // IndexMap single element
-  let m = new_index_map()
+  let m = @moon_collections.new_index_map()
   ignore(m.insert("only", 1))
   assert_true(m.len() == 1)
   assert_true(m.first() == Some(("only", 1)))
@@ -226,7 +226,7 @@ test "sortedmap_floor_ceil" {
 ///|
 test "sortedmap_retain" {
   let m = @sortedmap.SortedMap::from_array([(1, 10), (2, 20), (3, 30), (4, 40)])
-  m.retain(fn(k : Int, _v : Int) -> Bool { k % 2 == 0 })
+  m.retain(fn(k : Int32, _v : Int32) -> Bool { k % 2 == 0 })
   assert_true(m.len() == 2)
   assert_true(m.contains(2))
   assert_true(m.contains(4))
@@ -240,7 +240,7 @@ test "compactintmap_retain" {
     (2, "b"),
     (3, "c"),
   ])
-  m.retain(fn(k : Int, _v : String) -> Bool { k > 1 })
+  m.retain(fn(k : Int32, _v : String) -> Bool { k > 1 })
   assert_true(m.len() == 2)
   assert_true(m.contains(2))
   assert_true(m.contains(3))
@@ -265,7 +265,7 @@ test "indexmap_drain" {
     ("c", 3),
     ("d", 4),
   ])
-  let drained = m.drain(fn(_k : String, v : Int) -> Bool { v % 2 == 0 })
+  let drained = m.drain(fn(_k : String, v : Int32) -> Bool { v % 2 == 0 })
   assert_true(drained.len() == 2)
   assert_true(drained.contains("b"))
   assert_true(drained.contains("d"))
@@ -297,12 +297,12 @@ test "bitset_set_all_bounds_invariant" {
 
 ///|
 test "sortedset_factories_and_converters" {
-  let ss = new_sorted_set()
+  let ss = @moon_collections.new_sorted_set()
   ignore(ss.insert(2))
   ignore(ss.insert(1))
   assert_true(ss.to_array() == [1, 2])
-  let iset = to_index_set(ss)
+  let iset = @moon_collections.to_index_set(ss)
   assert_true(iset.to_array() == [1, 2])
-  let ss2 = to_sorted_set(iset)
+  let ss2 = @moon_collections.to_sorted_set(iset)
   assert_true(ss2.fingerprint() == ss.fingerprint())
 }

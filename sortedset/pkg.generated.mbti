@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "wqbcs/moon_collections/sortedset"
 
 import {
@@ -23,12 +23,13 @@ pub fn[K : Compare] SortedSet::contains(Self[K], K) -> Bool
 pub fn[K : Compare] SortedSet::difference(Self[K], Self[K]) -> Self[K]
 pub fn[K] SortedSet::each(Self[K], (K) -> Unit) -> Unit
 pub fn[K] SortedSet::filter(Self[K], (K) -> Bool) -> Self[K]
+pub fn[K : Compare + Hash + Eq] SortedSet::fingerprint(Self[K]) -> UInt64
 pub fn[K] SortedSet::first(Self[K]) -> K?
 pub fn[K : Compare] SortedSet::floor(Self[K], K) -> K?
 pub fn[K : Compare] SortedSet::from_array(Array[K]) -> Self[K]
 pub fn[K : Compare] SortedSet::from_sorted_array(Array[K]) -> Self[K]
-pub fn[K] SortedSet::get_index(Self[K], Int) -> K?
-pub fn[K : Compare] SortedSet::get_index_of(Self[K], K) -> Int?
+pub fn[K] SortedSet::get_index(Self[K], Int32) -> K?
+pub fn[K : Compare] SortedSet::get_index_of(Self[K], K) -> Int32?
 pub fn[K : Compare] SortedSet::insert(Self[K], K) -> Bool
 pub fn[K : Compare] SortedSet::intersect(Self[K], Self[K]) -> Self[K]
 pub fn[K : Compare] SortedSet::is_disjoint(Self[K], Self[K]) -> Bool
@@ -38,8 +39,9 @@ pub fn[K : Compare] SortedSet::is_superset(Self[K], Self[K]) -> Bool
 pub fn[K] SortedSet::iter(Self[K]) -> Iter[K]
 pub fn[K] SortedSet::keys_array(Self[K]) -> Array[K]
 pub fn[K] SortedSet::last(Self[K]) -> K?
-pub fn[K] SortedSet::len(Self[K]) -> Int
+pub fn[K] SortedSet::len(Self[K]) -> Int32
 pub fn[K] SortedSet::new() -> Self[K]
+pub fn[K : Compare + Hash + Eq] SortedSet::ordered_eq(Self[K], Self[K]) -> Bool
 pub fn[K] SortedSet::pop_first(Self[K]) -> K?
 pub fn[K] SortedSet::pop_last(Self[K]) -> K?
 pub fn[K : Compare] SortedSet::range(Self[K], K, K) -> Array[K]
@@ -57,4 +59,3 @@ pub impl[K : Compare + Hash + Eq] @traits.Deterministic for SortedSet[K]
 // Type aliases
 
 // Traits
-

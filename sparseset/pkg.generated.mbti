@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "wqbcs/moon_collections/sparseset"
 
 import {
@@ -12,31 +12,33 @@ import {
 
 // Types and methods
 pub struct SparseSet[V] {
-  sparse : Array[Int]
-  dense : Array[Int]
+  sparse : Array[Int32]
+  dense : Array[Int32]
   values : Array[V?]
-  mut count : Int
-  capacity : Int
+  mut count : Int32
+  capacity : Int32
   mut fp_cache : UInt64
   mut fp_dirty : Bool
 }
-pub fn[V] SparseSet::capacity(Self[V]) -> Int
+pub fn[V] SparseSet::capacity(Self[V]) -> Int32
 pub fn[V] SparseSet::clear(Self[V]) -> Unit
-pub fn[V] SparseSet::contains(Self[V], Int) -> Bool
+pub fn[V] SparseSet::contains(Self[V], Int32) -> Bool
 pub fn[V : Eq] SparseSet::contains_value(Self[V], V) -> Bool
-pub fn[V] SparseSet::each(Self[V], (Int, V) -> Unit) -> Unit
-pub fn[V] SparseSet::each_index(Self[V], (Int) -> Unit) -> Unit
-pub fn[V] SparseSet::from_array(Int, Array[(Int, V)]) -> Self[V]
-pub fn[V] SparseSet::get(Self[V], Int) -> V?
-pub fn[V] SparseSet::insert(Self[V], Int, V) -> V?
+pub fn[V] SparseSet::each(Self[V], (Int32, V) -> Unit) -> Unit
+pub fn[V] SparseSet::each_index(Self[V], (Int32) -> Unit) -> Unit
+pub fn[V : Hash + Eq] SparseSet::fingerprint(Self[V]) -> UInt64
+pub fn[V] SparseSet::from_array(Int32, Array[(Int32, V)]) -> Self[V]
+pub fn[V] SparseSet::get(Self[V], Int32) -> V?
+pub fn[V] SparseSet::insert(Self[V], Int32, V) -> V?
 pub fn[V] SparseSet::is_empty(Self[V]) -> Bool
-pub fn[V] SparseSet::iter(Self[V]) -> Iter[(Int, V)]
-pub fn[V] SparseSet::keys_array(Self[V]) -> Array[Int]
-pub fn[V] SparseSet::len(Self[V]) -> Int
-pub fn[V] SparseSet::new(Int) -> Self[V]
-pub fn[V] SparseSet::remove(Self[V], Int) -> V?
-pub fn[V] SparseSet::update(Self[V], Int, (V) -> V) -> Bool
-pub fn[V : Eq] SparseSet::value_eq(Self[V], Int, V) -> Bool
+pub fn[V] SparseSet::iter(Self[V]) -> Iter[(Int32, V)]
+pub fn[V] SparseSet::keys_array(Self[V]) -> Array[Int32]
+pub fn[V] SparseSet::len(Self[V]) -> Int32
+pub fn[V] SparseSet::new(Int32) -> Self[V]
+pub fn[V : Hash + Eq] SparseSet::ordered_eq(Self[V], Self[V]) -> Bool
+pub fn[V] SparseSet::remove(Self[V], Int32) -> V?
+pub fn[V] SparseSet::update(Self[V], Int32, (V) -> V) -> Bool
+pub fn[V : Eq] SparseSet::value_eq(Self[V], Int32, V) -> Bool
 pub fn[V] SparseSet::values_array(Self[V]) -> Array[V]
 pub impl[V : @debug.Debug] @debug.Debug for SparseSet[V]
 pub impl[V] @traits.Collection for SparseSet[V]
@@ -45,4 +47,3 @@ pub impl[V : Hash + Eq] @traits.Deterministic for SparseSet[V]
 // Type aliases
 
 // Traits
-

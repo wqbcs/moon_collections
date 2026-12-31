@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "wqbcs/moon_collections/disjointset"
 
 import {
@@ -12,26 +12,28 @@ import {
 
 // Types and methods
 pub struct DisjointSet {
-  parent : Array[Int]
-  rank : Array[Int]
-  size : Array[Int]
-  mut count : Int
+  parent : Array[Int32]
+  rank : Array[Int32]
+  size : Array[Int32]
+  mut count : Int32
   mut fp_cache : UInt64
   mut fp_dirty : Bool
 }
-pub fn DisjointSet::all_components(Self) -> Array[Array[Int]]
+pub fn DisjointSet::all_components(Self) -> Array[Array[Int32]]
 pub fn DisjointSet::clear(Self) -> Unit
-pub fn DisjointSet::component_count(Self) -> Int
-pub fn DisjointSet::component_elements(Self, Int) -> Array[Int]
-pub fn DisjointSet::component_size(Self, Int) -> Int
-pub fn DisjointSet::connected(Self, Int, Int) -> Bool
-pub fn DisjointSet::find(Self, Int) -> Int
-pub fn DisjointSet::from_array(Int, Array[(Int, Int)]) -> Self
+pub fn DisjointSet::component_count(Self) -> Int32
+pub fn DisjointSet::component_elements(Self, Int32) -> Array[Int32]
+pub fn DisjointSet::component_size(Self, Int32) -> Int32
+pub fn DisjointSet::connected(Self, Int32, Int32) -> Bool
+pub fn DisjointSet::find(Self, Int32) -> Int32
+pub fn DisjointSet::fingerprint(Self) -> UInt64
+pub fn DisjointSet::from_array(Int32, Array[(Int32, Int32)]) -> Self
 pub fn DisjointSet::is_empty(Self) -> Bool
-pub fn DisjointSet::len(Self) -> Int
-pub fn DisjointSet::new(Int) -> Self
-pub fn DisjointSet::size(Self) -> Int
-pub fn DisjointSet::union(Self, Int, Int) -> Bool
+pub fn DisjointSet::len(Self) -> Int32
+pub fn DisjointSet::new(Int32) -> Self
+pub fn DisjointSet::ordered_eq(Self, Self) -> Bool
+pub fn DisjointSet::size(Self) -> Int32
+pub fn DisjointSet::union(Self, Int32, Int32) -> Bool
 pub impl @debug.Debug for DisjointSet
 pub impl @traits.Collection for DisjointSet
 pub impl @traits.Deterministic for DisjointSet
@@ -39,4 +41,3 @@ pub impl @traits.Deterministic for DisjointSet
 // Type aliases
 
 // Traits
-

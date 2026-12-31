@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub struct BitFlags {
   bits : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn BitFlags::new() -> BitFlags {
-  { bits: 0UL }
+  { bits: 0UL, }
 }
 
 ///|
@@ -15,7 +16,7 @@ pub fn BitFlags::from_bits(bits : UInt64) -> BitFlags {
 
 ///|
 pub fn BitFlags::all() -> BitFlags {
-  { bits: 0UL.lnot() }
+  { bits: 0UL.lnot(), }
 }
 
 ///|
@@ -35,17 +36,17 @@ pub fn BitFlags::is_empty(self : BitFlags) -> Bool {
 
 ///|
 pub fn BitFlags::union(self : BitFlags, other : BitFlags) -> BitFlags {
-  { bits: self.bits | other.bits }
+  { bits: self.bits | other.bits, }
 }
 
 ///|
 pub fn BitFlags::intersect(self : BitFlags, other : BitFlags) -> BitFlags {
-  { bits: self.bits & other.bits }
+  { bits: self.bits & other.bits, }
 }
 
 ///|
 pub fn BitFlags::difference(self : BitFlags, other : BitFlags) -> BitFlags {
-  { bits: self.bits & other.bits.lnot() }
+  { bits: self.bits & other.bits.lnot(), }
 }
 
 ///|
@@ -53,16 +54,16 @@ pub fn BitFlags::symmetric_difference(
   self : BitFlags,
   other : BitFlags,
 ) -> BitFlags {
-  { bits: self.bits ^ other.bits }
+  { bits: self.bits ^ other.bits, }
 }
 
 ///|
 pub fn BitFlags::complement(self : BitFlags) -> BitFlags {
-  { bits: self.bits.lnot() }
+  { bits: self.bits.lnot(), }
 }
 
 ///|
-pub fn BitFlags::count_ones(self : BitFlags) -> Int {
+pub fn BitFlags::count_ones(self : BitFlags) -> Int32 {
   self.bits.popcnt()
 }
 
@@ -73,32 +74,32 @@ pub fn BitFlags::bits(self : BitFlags) -> UInt64 {
 
 ///|
 pub impl BitAnd for BitFlags with fn land(self, other) {
-  { bits: self.bits & other.bits }
+  { bits: self.bits & other.bits, }
 }
 
 ///|
 pub impl BitOr for BitFlags with fn lor(self, other) {
-  { bits: self.bits | other.bits }
+  { bits: self.bits | other.bits, }
 }
 
 ///|
 pub impl BitXOr for BitFlags with fn lxor(self, other) {
-  { bits: self.bits ^ other.bits }
+  { bits: self.bits ^ other.bits, }
 }
 
 ///|
 pub fn BitFlags::insert(self : BitFlags, flag : UInt64) -> BitFlags {
-  { bits: self.bits | flag }
+  { bits: self.bits | flag, }
 }
 
 ///|
 pub fn BitFlags::remove(self : BitFlags, flag : UInt64) -> BitFlags {
-  { bits: self.bits & flag.lnot() }
+  { bits: self.bits & flag.lnot(), }
 }
 
 ///|
 pub fn BitFlags::toggle(self : BitFlags, flag : UInt64) -> BitFlags {
-  { bits: self.bits ^ flag }
+  { bits: self.bits ^ flag, }
 }
 
 ///|
@@ -117,7 +118,7 @@ pub fn BitFlags::is_disjoint(self : BitFlags, other : BitFlags) -> Bool {
 }
 
 ///|
-pub fn BitFlags::count_zeros(self : BitFlags) -> Int {
+pub fn BitFlags::count_zeros(self : BitFlags) -> Int32 {
   64 - self.bits.popcnt()
 }
 
@@ -137,7 +138,7 @@ pub fn BitFlags::to_bit_string(self : BitFlags) -> String {
 
 ///|
 pub fn BitFlags::none() -> BitFlags {
-  { bits: 0UL }
+  { bits: 0UL, }
 }
 
 ///|
@@ -151,12 +152,12 @@ pub fn BitFlags::set_all(_self : BitFlags) -> BitFlags {
 }
 
 ///|
-pub fn BitFlags::len(self : BitFlags) -> Int {
+pub fn BitFlags::len(self : BitFlags) -> Int32 {
   self.bits.popcnt()
 }
 
 ///|
-pub impl @traits.Collection for BitFlags with fn len(self) -> Int {
+pub impl @traits.Collection for BitFlags with fn len(self) -> Int32 {
   self.bits.popcnt()
 }
 
@@ -174,3 +175,6 @@ pub impl @traits.Deterministic for BitFlags with fn fingerprint(self) -> UInt64 
 pub impl @traits.Deterministic for BitFlags with fn ordered_eq(self, other) -> Bool {
   self.bits == other.bits
 }
+
+///|
+pub extend BitFlags with @traits.Deterministic::{fingerprint, ordered_eq}

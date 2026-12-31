@@ -1,11 +1,12 @@
 ///|
+#derive(Debug)
 pub struct IndexSet[K] {
   map : IndexMap[K, Unit]
-} derive(Debug)
+}
 
 ///|
 pub fn[K : Hash + Eq] IndexSet::new() -> IndexSet[K] {
-  { map: IndexMap::new() }
+  { map: IndexMap::new(), }
 }
 
 ///|
@@ -27,7 +28,7 @@ pub fn[K : Hash + Eq] IndexSet::remove(self : IndexSet[K], key : K) -> Bool {
 }
 
 ///|
-pub fn[K] IndexSet::len(self : IndexSet[K]) -> Int {
+pub fn[K] IndexSet::len(self : IndexSet[K]) -> Int32 {
   self.map.len()
 }
 
@@ -40,12 +41,12 @@ pub fn[K] IndexSet::is_empty(self : IndexSet[K]) -> Bool {
 pub fn[K : Hash + Eq] IndexSet::get_index_of(
   self : IndexSet[K],
   key : K,
-) -> Int? {
+) -> Int32? {
   self.map.get_index_of(key)
 }
 
 ///|
-pub fn[K] IndexSet::get_index(self : IndexSet[K], index : Int) -> K? {
+pub fn[K] IndexSet::get_index(self : IndexSet[K], index : Int32) -> K? {
   match self.map.get_index(index) {
     Some((k, _)) => Some(k)
     None => None
@@ -142,7 +143,7 @@ pub impl[K : Eq] Eq for IndexSet[K] with fn equal(
 }
 
 ///|
-pub impl[K] @traits.Collection for IndexSet[K] with fn len(self) -> Int {
+pub impl[K] @traits.Collection for IndexSet[K] with fn len(self) -> Int32 {
   self.map.len()
 }
 
@@ -155,7 +156,7 @@ pub impl[K] @traits.Collection for IndexSet[K] with fn is_empty(self) -> Bool {
 pub impl[K : Hash + Eq] @traits.Deterministic for IndexSet[K] with fn fingerprint(
   self,
 ) -> UInt64 {
-  self.map.fingerprint()
+  @traits.Deterministic::fingerprint(self.map)
 }
 
 ///|
@@ -163,7 +164,7 @@ pub impl[K : Hash + Eq] @traits.Deterministic for IndexSet[K] with fn ordered_eq
   self,
   other,
 ) -> Bool {
-  self.map.ordered_eq(other.map)
+  @traits.Deterministic::ordered_eq(self.map, other.map)
 }
 
 ///|
@@ -284,3 +285,6 @@ pub fn[K : Hash + Eq] IndexSet::extend_(
     i = i + 1
   }
 }
+
+///|
+pub extend IndexSet with @traits.Deterministic::{fingerprint, ordered_eq}

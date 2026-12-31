@@ -92,7 +92,7 @@ test "disjointset_fingerprint_logical_equivalence" {
 
 ///|
 test "disjointset_clear" {
-  let ds = DisjointSet::new(5)
+  let ds = @disjointset.DisjointSet::new(5)
   ignore(ds.union(0, 1))
   ignore(ds.union(2, 3))
   assert_true(ds.component_count() == 3)
@@ -103,7 +103,7 @@ test "disjointset_clear" {
 
 ///|
 test "disjointset_from_array" {
-  let ds = DisjointSet::from_array(5, [(0, 1), (2, 3)])
+  let ds = @disjointset.DisjointSet::from_array(5, [(0, 1), (2, 3)])
   assert_true(ds.component_count() == 3)
   assert_true(ds.connected(0, 1))
   assert_true(ds.connected(2, 3))
@@ -120,7 +120,7 @@ test "disjointset_size_len_consistency" {
 
 ///|
 test "disjointset_fingerprint_cache_invalidation" {
-  let ds = DisjointSet::new(4)
+  let ds = @disjointset.DisjointSet::new(4)
   let fp1 = ds.fingerprint()
   let fp1_cached = ds.fingerprint()
   assert_true(fp1 == fp1_cached)
@@ -131,14 +131,14 @@ test "disjointset_fingerprint_cache_invalidation" {
 
 ///|
 test "disjointset_single_element" {
-  let ds = DisjointSet::new(1)
+  let ds = @disjointset.DisjointSet::new(1)
   assert_true(ds.component_count() == 1)
   assert_true(ds.len() == 1)
 }
 
 ///|
 test "disjointset_component_elements" {
-  let ds = DisjointSet::new(5)
+  let ds = @disjointset.DisjointSet::new(5)
   ignore(ds.union(0, 1))
   ignore(ds.union(0, 2))
   ignore(ds.union(3, 4))
@@ -157,13 +157,13 @@ test "disjointset_component_elements" {
 test "disjointset_logical_equivalence" {
   // Two DisjointSets with same logical structure but different
   // union sequences must produce identical fingerprints.
-  let ds1 = DisjointSet::new(4)
+  let ds1 = @disjointset.DisjointSet::new(4)
   ignore(ds1.union(0, 1))
   ignore(ds1.union(2, 3))
   ignore(ds1.union(0, 2))
   // ds1: all 4 elements in one component via (0-1, 2-3, 0-2)
 
-  let ds2 = DisjointSet::new(4)
+  let ds2 = @disjointset.DisjointSet::new(4)
   ignore(ds2.union(1, 2))
   ignore(ds2.union(2, 3))
   ignore(ds2.union(0, 3))

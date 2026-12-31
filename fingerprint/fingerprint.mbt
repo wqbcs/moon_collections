@@ -5,12 +5,12 @@ pub let fnv_offset_basis : UInt64 = 14695981039346656037UL
 pub let fnv_prime : UInt64 = 1099511628211UL
 
 ///|
-pub fn fnv1a_hash_byte(byte : Int, hash : UInt64) -> UInt64 {
+pub fn fnv1a_hash_byte(byte : Int32, hash : UInt64) -> UInt64 {
   (hash ^ byte.to_uint64()) * fnv_prime
 }
 
 ///|
-pub fn fnv1a_hash_int(value : Int, hash : UInt64) -> UInt64 {
+pub fn fnv1a_hash_int(value : Int32, hash : UInt64) -> UInt64 {
   let mut h = hash
   let mut uv = value.to_uint64()
   let mut i = 0
@@ -48,7 +48,7 @@ pub fn fnv1a_hash_uint64(value : UInt64, hash : UInt64) -> UInt64 {
 }
 
 ///|
-pub fn fingerprint_bytes(bytes : Array[Int]) -> UInt64 {
+pub fn fingerprint_bytes(bytes : Array[Int32]) -> UInt64 {
   let mut h = fnv_offset_basis
   let mut i = 0
   while i < bytes.length() {
@@ -59,7 +59,7 @@ pub fn fingerprint_bytes(bytes : Array[Int]) -> UInt64 {
 }
 
 ///|
-pub fn fingerprint_ints(ints : Array[Int]) -> UInt64 {
+pub fn fingerprint_ints(ints : Array[Int32]) -> UInt64 {
   let mut h = fnv_offset_basis
   let mut i = 0
   while i < ints.length() {
@@ -97,28 +97,29 @@ pub fn combine(a : UInt64, b : UInt64) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct RollingFingerprint {
   mut hash : UInt64
-  mut count : Int
-} derive(Debug, Eq)
+  mut count : Int32
+}
 
 ///|
 pub fn RollingFingerprint::new() -> RollingFingerprint {
-  { hash: fnv_offset_basis, count: 0 }
+  { hash: fnv_offset_basis, count: 0, }
 }
 
 ///|
 pub fn RollingFingerprint::from_hash(
   hash : UInt64,
-  count : Int,
+  count : Int32,
 ) -> RollingFingerprint {
-  { hash, count }
+  { hash, count, }
 }
 
 ///|
 pub fn RollingFingerprint::update_int(
   self : RollingFingerprint,
-  value : Int,
+  value : Int32,
 ) -> Unit {
   self.hash = fnv1a_hash_int(value, self.hash)
   self.count = self.count + 1
@@ -145,7 +146,7 @@ pub fn RollingFingerprint::update_uint64(
 ///|
 pub fn RollingFingerprint::update_byte(
   self : RollingFingerprint,
-  value : Int,
+  value : Int32,
 ) -> Unit {
   self.hash = fnv1a_hash_byte(value, self.hash)
   self.count = self.count + 1
@@ -157,7 +158,7 @@ pub fn RollingFingerprint::hash(self : RollingFingerprint) -> UInt64 {
 }
 
 ///|
-pub fn RollingFingerprint::count(self : RollingFingerprint) -> Int {
+pub fn RollingFingerprint::count(self : RollingFingerprint) -> Int32 {
   self.count
 }
 

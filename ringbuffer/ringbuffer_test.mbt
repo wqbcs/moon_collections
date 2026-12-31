@@ -149,7 +149,7 @@ test "ringbuffer_from_array" {
 
 ///|
 test "ringbuffer_from_array_empty" {
-  let rb : @ringbuffer.RingBuffer[Int] = @ringbuffer.RingBuffer::from_array([])
+  let rb : @ringbuffer.RingBuffer[Int32] = @ringbuffer.RingBuffer::from_array([])
   assert_true(rb.is_empty())
   assert_true(rb.capacity() == 1)
 }
@@ -269,7 +269,7 @@ test "ringbuffer_fingerprint_cache_invalidation" {
 
 ///|
 test "ringbuffer_empty" {
-  let rb : @ringbuffer.RingBuffer[Int] = @ringbuffer.RingBuffer::new(4)
+  let rb : @ringbuffer.RingBuffer[Int32] = @ringbuffer.RingBuffer::new(4)
   assert_true(rb.len() == 0)
   assert_true(rb.is_empty())
   assert_true(rb.front() == None)

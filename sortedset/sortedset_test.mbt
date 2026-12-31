@@ -12,7 +12,7 @@ test "sortedset_debug_repr" {
 
 ///|
 test "sortedset_new_is_empty" {
-  let s : @sortedset.SortedSet[Int] = @sortedset.SortedSet::new()
+  let s : @sortedset.SortedSet[Int32] = @sortedset.SortedSet::new()
   assert_true(s.is_empty())
   assert_true(s.len() == 0)
   assert_true(s.first() == None)
@@ -103,7 +103,7 @@ test "sortedset_floor_ceil" {
   assert_true(s.ceil(25) == Some(30))
   assert_true(s.ceil(30) == Some(30))
   assert_true(s.ceil(99) == None)
-  let empty : @sortedset.SortedSet[Int] = @sortedset.SortedSet::new()
+  let empty : @sortedset.SortedSet[Int32] = @sortedset.SortedSet::new()
   assert_true(empty.floor(1) == None)
   assert_true(empty.ceil(1) == None)
 }
@@ -116,7 +116,7 @@ test "sortedset_range" {
   assert_true(s.range(0, 10) == [1, 3, 5, 7, 9])
   assert_true(s.range(7, 3) == [])
   assert_true(s.range(20, 30) == [])
-  let empty : @sortedset.SortedSet[Int] = @sortedset.SortedSet::new()
+  let empty : @sortedset.SortedSet[Int32] = @sortedset.SortedSet::new()
   assert_true(empty.range(0, 10) == [])
 }
 
@@ -137,7 +137,7 @@ test "sortedset_iterators" {
   assert_true(s.iter().to_array() == [1, 2, 3])
   assert_true(s.rev_iter().to_array() == [3, 2, 1])
   let mut sum = 0
-  s.each(fn(k : Int) -> Unit { sum = sum + k })
+  s.each(fn(k : Int32) -> Unit { sum = sum + k })
   assert_true(sum == 6)
 }
 
@@ -146,7 +146,7 @@ test "sortedset_union" {
   let a = @sortedset.SortedSet::from_array([1, 3, 5])
   let b = @sortedset.SortedSet::from_array([2, 3, 6])
   assert_true(a.union(b).to_array() == [1, 2, 3, 5, 6])
-  let empty : @sortedset.SortedSet[Int] = @sortedset.SortedSet::new()
+  let empty : @sortedset.SortedSet[Int32] = @sortedset.SortedSet::new()
   assert_true(a.union(empty).to_array() == [1, 3, 5])
   assert_true(empty.union(a).to_array() == [1, 3, 5])
 }
@@ -185,7 +185,7 @@ test "sortedset_relations" {
   assert_true(big.is_superset(small))
   assert_true(small.is_disjoint(other))
   assert_true(!small.is_disjoint(big))
-  let empty : @sortedset.SortedSet[Int] = @sortedset.SortedSet::new()
+  let empty : @sortedset.SortedSet[Int32] = @sortedset.SortedSet::new()
   assert_true(empty.is_subset(small))
   assert_true(empty.is_disjoint(small))
 }
@@ -193,9 +193,9 @@ test "sortedset_relations" {
 ///|
 test "sortedset_retain_filter" {
   let s = @sortedset.SortedSet::from_array([1, 2, 3, 4, 5])
-  s.retain(fn(k : Int) -> Bool { k % 2 == 0 })
+  s.retain(fn(k : Int32) -> Bool { k % 2 == 0 })
   assert_true(s.to_array() == [2, 4])
-  let f = s.filter(fn(k : Int) -> Bool { k > 2 })
+  let f = s.filter(fn(k : Int32) -> Bool { k > 2 })
   assert_true(f.to_array() == [4])
   assert_true(s.to_array() == [2, 4])
 }
@@ -236,7 +236,7 @@ test "sortedset_ordered_eq_content" {
 }
 
 ///|
-fn[T : @traits.Collection] ss_collection_len(c : T) -> Int {
+fn[T : @traits.Collection] ss_collection_len(c : T) -> Int32 {
   c.len()
 }
 
@@ -256,7 +256,7 @@ test "sortedset_clear" {
 
 ///|
 test "sortedset_large_scale" {
-  let s : @sortedset.SortedSet[Int] = @sortedset.SortedSet::new()
+  let s : @sortedset.SortedSet[Int32] = @sortedset.SortedSet::new()
   let mut i = 0
   while i < 1000 {
     ignore(s.insert(i * 2))

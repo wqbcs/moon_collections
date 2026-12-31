@@ -1,10 +1,10 @@
 ///|
 pub struct RingBuffer[T] {
   data : Array[T?]
-  mut head : Int
-  mut tail : Int
-  mut count : Int
-  capacity : Int
+  mut head : Int32
+  mut tail : Int32
+  mut count : Int32
+  capacity : Int32
   mut fp_cache : UInt64
   mut fp_dirty : Bool
 }
@@ -12,16 +12,16 @@ pub struct RingBuffer[T] {
 ///|
 pub impl[T : Debug] Debug for RingBuffer[T] with fn to_repr(self) -> Repr {
   Repr::ctor("RingBuffer", [
-    (Some("data"), to_repr(self.data)),
-    (Some("head"), to_repr(self.head)),
-    (Some("tail"), to_repr(self.tail)),
-    (Some("count"), to_repr(self.count)),
-    (Some("capacity"), to_repr(self.capacity)),
+    (Some("data"), Repr(self.data)),
+    (Some("head"), Repr(self.head)),
+    (Some("tail"), Repr(self.tail)),
+    (Some("count"), Repr(self.count)),
+    (Some("capacity"), Repr(self.capacity)),
   ])
 }
 
 ///|
-pub fn[T] RingBuffer::new(capacity : Int) -> RingBuffer[T] {
+pub fn[T] RingBuffer::new(capacity : Int32) -> RingBuffer[T] {
   let cap = if capacity <= 0 { 1 } else { capacity }
   {
     data: Array::make(cap, None),
@@ -35,12 +35,12 @@ pub fn[T] RingBuffer::new(capacity : Int) -> RingBuffer[T] {
 }
 
 ///|
-pub fn[T] RingBuffer::capacity(self : RingBuffer[T]) -> Int {
+pub fn[T] RingBuffer::capacity(self : RingBuffer[T]) -> Int32 {
   self.capacity
 }
 
 ///|
-pub fn[T] RingBuffer::len(self : RingBuffer[T]) -> Int {
+pub fn[T] RingBuffer::len(self : RingBuffer[T]) -> Int32 {
   self.count
 }
 
@@ -158,7 +158,7 @@ pub fn[T] RingBuffer::back(self : RingBuffer[T]) -> T? {
 }
 
 ///|
-pub fn[T] RingBuffer::get(self : RingBuffer[T], index : Int) -> T? {
+pub fn[T] RingBuffer::get(self : RingBuffer[T], index : Int32) -> T? {
   if index < 0 || index >= self.count {
     None
   } else {
@@ -167,7 +167,11 @@ pub fn[T] RingBuffer::get(self : RingBuffer[T], index : Int) -> T? {
 }
 
 ///|
-pub fn[T] RingBuffer::set(self : RingBuffer[T], index : Int, value : T) -> Bool {
+pub fn[T] RingBuffer::set(
+  self : RingBuffer[T],
+  index : Int32,
+  value : T,
+) -> Bool {
   if index < 0 || index >= self.count {
     false
   } else {
@@ -233,7 +237,7 @@ pub fn[T : Eq] RingBuffer::contains(self : RingBuffer[T], item : T) -> Bool {
 }
 
 ///|
-pub fn[T] RingBuffer::rotate_left(self : RingBuffer[T], n : Int) -> Unit {
+pub fn[T] RingBuffer::rotate_left(self : RingBuffer[T], n : Int32) -> Unit {
   if self.count <= 1 {
     return
   }
@@ -252,7 +256,7 @@ pub fn[T] RingBuffer::rotate_left(self : RingBuffer[T], n : Int) -> Unit {
 }
 
 ///|
-pub fn[T] RingBuffer::rotate_right(self : RingBuffer[T], n : Int) -> Unit {
+pub fn[T] RingBuffer::rotate_right(self : RingBuffer[T], n : Int32) -> Unit {
   if self.count <= 1 {
     return
   }
@@ -297,7 +301,7 @@ pub fn[T : Eq] RingBuffer::remove_first(self : RingBuffer[T], item : T) -> Bool 
 }
 
 ///|
-pub fn[T : Eq] RingBuffer::count_item(self : RingBuffer[T], item : T) -> Int {
+pub fn[T : Eq] RingBuffer::count_item(self : RingBuffer[T], item : T) -> Int32 {
   let mut c = 0
   let mut i = 0
   while i < self.count {
@@ -311,7 +315,7 @@ pub fn[T : Eq] RingBuffer::count_item(self : RingBuffer[T], item : T) -> Int {
 }
 
 ///|
-pub impl[T] @traits.Collection for RingBuffer[T] with fn len(self) -> Int {
+pub impl[T] @traits.Collection for RingBuffer[T] with fn len(self) -> Int32 {
   self.count
 }
 
@@ -332,7 +336,7 @@ pub impl[T : Hash + Eq] @traits.Deterministic for RingBuffer[T] with fn fingerpr
     while i < self.count {
       h = @fp.fnv1a_hash_int(i, h)
       match self.data[(self.head + i) % self.capacity] {
-        Some(v) => h = @fp.fnv1a_hash_int(v.hash(), h)
+        Some(v) => h = @fp.fnv1a_hash_int(Hash::hash(v), h)
         None => h = @fp.fnv1a_hash_int(0, h)
       }
       i = i + 1
@@ -395,7 +399,7 @@ pub fn[T] RingBuffer::extend_(self : RingBuffer[T], items : Array[T]) -> Unit {
 }
 
 ///|
-pub fn[T] RingBuffer::drain(self : RingBuffer[T], n : Int) -> Array[T] {
+pub fn[T] RingBuffer::drain(self : RingBuffer[T], n : Int32) -> Array[T] {
   self.fp_dirty = true
   let result : Array[T] = []
   let mut i = 0
@@ -412,7 +416,7 @@ pub fn[T] RingBuffer::drain(self : RingBuffer[T], n : Int) -> Array[T] {
 ///|
 pub fn[T] RingBuffer::resize(
   self : RingBuffer[T],
-  new_cap : Int,
+  new_cap : Int32,
 ) -> RingBuffer[T] {
   let items = self.to_array()
   let rb = RingBuffer::new(new_cap)
@@ -425,7 +429,7 @@ pub fn[T] RingBuffer::resize(
 }
 
 ///|
-pub fn[T : Eq] RingBuffer::index_of(self : RingBuffer[T], item : T) -> Int? {
+pub fn[T : Eq] RingBuffer::index_of(self : RingBuffer[T], item : T) -> Int32? {
   let mut i = 0
   while i < self.count {
     match self.data[(self.head + i) % self.capacity] {
@@ -438,7 +442,7 @@ pub fn[T : Eq] RingBuffer::index_of(self : RingBuffer[T], item : T) -> Int? {
 }
 
 ///|
-pub fn[T] RingBuffer::take(self : RingBuffer[T], n : Int) -> Array[T] {
+pub fn[T] RingBuffer::take(self : RingBuffer[T], n : Int32) -> Array[T] {
   let result : Array[T] = []
   let limit = if n < self.count { n } else { self.count }
   let mut i = 0
@@ -453,7 +457,7 @@ pub fn[T] RingBuffer::take(self : RingBuffer[T], n : Int) -> Array[T] {
 }
 
 ///|
-pub fn[T] RingBuffer::skip(self : RingBuffer[T], n : Int) -> Array[T] {
+pub fn[T] RingBuffer::skip(self : RingBuffer[T], n : Int32) -> Array[T] {
   let result : Array[T] = []
   let start = if n < 0 { 0 } else { n }
   let mut i = start
@@ -470,7 +474,7 @@ pub fn[T] RingBuffer::skip(self : RingBuffer[T], n : Int) -> Array[T] {
 ///|
 pub fn[T : Compare] RingBuffer::sort(self : RingBuffer[T]) -> Unit {
   let arr = self.to_array()
-  arr.sort_by(fn(a : T, b : T) -> Int { a.compare(b) })
+  arr.sort_by(fn(a : T, b : T) -> Int32 { a.compare(b) })
   let mut i = 0
   while i < arr.length() {
     self.data[(self.head + i) % self.capacity] = Some(arr[i])
@@ -480,8 +484,8 @@ pub fn[T : Compare] RingBuffer::sort(self : RingBuffer[T]) -> Unit {
 }
 
 ///|
-pub fn[T : Eq] RingBuffer::find_last(self : RingBuffer[T], item : T) -> Int? {
-  let mut found_idx : Int? = None
+pub fn[T : Eq] RingBuffer::find_last(self : RingBuffer[T], item : T) -> Int32? {
+  let mut found_idx : Int32? = None
   let mut i = 0
   while i < self.count {
     let idx = (self.head + i) % self.capacity
@@ -507,3 +511,6 @@ pub fn[T] RingBuffer::reverse(self : RingBuffer[T]) -> Unit {
   }
   self.fp_dirty = true
 }
+
+///|
+pub extend RingBuffer with @traits.Deterministic::{fingerprint, ordered_eq}

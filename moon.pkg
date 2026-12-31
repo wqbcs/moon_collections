@@ -1,6 +1,4 @@
 import {
-  "moonbitlang/core/int",
-  "moonbitlang/core/uint64",
   "wqbcs/moon_collections/traits",
   "wqbcs/moon_collections/fingerprint" @fp,
   "wqbcs/moon_collections/indexmap",

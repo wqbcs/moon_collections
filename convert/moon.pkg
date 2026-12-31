@@ -3,7 +3,3 @@ import {
   "wqbcs/moon_collections/sortedmap",
   "wqbcs/moon_collections/sortedset",
 }
-
-import {
-  "moonbitlang/core/test",
-} for "test"

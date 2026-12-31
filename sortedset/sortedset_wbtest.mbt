@@ -1,5 +1,5 @@
 ///|
-fn check_invariants(s : SortedSet[Int]) -> Bool {
+fn check_invariants(s : SortedSet[Int32]) -> Bool {
   let keys = s.keys
   let mut i = 0
   while i + 1 < keys.length() {
@@ -47,6 +47,18 @@ test "sortedset_whitebox_fingerprint_matches_ordered_eq" {
   let a = SortedSet::from_array([2, 4, 6])
   let b = SortedSet::from_array([6, 2, 4])
   let c = SortedSet::from_array([2, 4, 7])
-  assert_true(a.ordered_eq(b) == (a.fingerprint() == b.fingerprint()))
-  assert_true(a.ordered_eq(c) == (a.fingerprint() == c.fingerprint()))
+  assert_true(
+    @traits.Deterministic::ordered_eq(a, b) ==
+    (
+      @traits.Deterministic::fingerprint(a) ==
+      @traits.Deterministic::fingerprint(b)
+    ),
+  )
+  assert_true(
+    @traits.Deterministic::ordered_eq(a, c) ==
+    (
+      @traits.Deterministic::fingerprint(a) ==
+      @traits.Deterministic::fingerprint(c)
+    ),
+  )
 }

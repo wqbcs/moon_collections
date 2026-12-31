@@ -48,7 +48,7 @@ test "sparseset_each" {
   ignore(ss.insert(2, 20))
   ignore(ss.insert(3, 30))
   let mut sum = 0
-  ss.each(fn(_k : Int, v : Int) -> Unit { sum = sum + v })
+  ss.each(fn(_k : Int32, v : Int32) -> Unit { sum = sum + v })
   assert_true(sum == 60)
 }
 
@@ -143,8 +143,8 @@ test "sparseset_each_index" {
   ignore(ss.insert(3, "c"))
   ignore(ss.insert(1, "a"))
   ignore(ss.insert(2, "b"))
-  let indices : Array[Int] = []
-  ss.each_index(fn(k : Int) -> Unit { indices.push(k) })
+  let indices : Array[Int32] = []
+  ss.each_index(fn(k : Int32) -> Unit { indices.push(k) })
   assert_true(indices.length() == 3)
   assert_true(indices[0] == 3)
   assert_true(indices[1] == 1)

@@ -1,6 +1,6 @@
 ///|
 test "indexset_basic" {
-  let s = IndexSet::new()
+  let s = @indexmap.IndexSet::new()
   s.insert("a")
   s.insert("b")
   s.insert("c")
@@ -12,7 +12,7 @@ test "indexset_basic" {
 
 ///|
 test "indexset_duplicate_insert" {
-  let s = IndexSet::new()
+  let s = @indexmap.IndexSet::new()
   s.insert("a")
   s.insert("a")
   s.insert("a")
@@ -22,7 +22,7 @@ test "indexset_duplicate_insert" {
 
 ///|
 test "indexset_remove" {
-  let s = IndexSet::new()
+  let s = @indexmap.IndexSet::new()
   s.insert("a")
   s.insert("b")
   s.insert("c")
@@ -34,7 +34,7 @@ test "indexset_remove" {
 
 ///|
 test "indexset_order_preserved" {
-  let s = IndexSet::new()
+  let s = @indexmap.IndexSet::new()
   s.insert("c")
   s.insert("a")
   s.insert("b")
@@ -45,7 +45,7 @@ test "indexset_order_preserved" {
 
 ///|
 test "indexset_shift_remove" {
-  let s = IndexSet::new()
+  let s = @indexmap.IndexSet::new()
   s.insert("a")
   s.insert("b")
   s.insert("c")
@@ -56,7 +56,7 @@ test "indexset_shift_remove" {
 
 ///|
 test "indexset_move_operations" {
-  let s = IndexSet::new()
+  let s = @indexmap.IndexSet::new()
   s.insert("a")
   s.insert("b")
   s.insert("c")
@@ -68,14 +68,14 @@ test "indexset_move_operations" {
 
 ///|
 test "indexset_pop_and_reverse" {
-  let s = IndexSet::new()
+  let s = @indexmap.IndexSet::new()
   s.insert("a")
   s.insert("b")
   s.insert("c")
   assert_true(s.pop_back() == Some("c"))
   assert_true(s.pop_front() == Some("a"))
   assert_true(s.len() == 1)
-  let s2 = IndexSet::new()
+  let s2 = @indexmap.IndexSet::new()
   s2.insert("x")
   s2.insert("y")
   s2.reverse()
@@ -85,7 +85,7 @@ test "indexset_pop_and_reverse" {
 
 ///|
 test "indexset_int_key" {
-  let s : IndexSet[Int] = IndexSet::new()
+  let s : @indexmap.IndexSet[Int32] = @indexmap.IndexSet::new()
   s.insert(10)
   s.insert(20)
   s.insert(30)
@@ -98,8 +98,8 @@ test "indexset_int_key" {
 
 ///|
 test "indexset_union_intersect" {
-  let s1 = IndexSet::from_array([1, 2, 3])
-  let s2 = IndexSet::from_array([2, 3, 4])
+  let s1 = @indexmap.IndexSet::from_array([1, 2, 3])
+  let s2 = @indexmap.IndexSet::from_array([2, 3, 4])
   let u = s1.union(s2)
   assert_true(u.len() == 4)
   let i = s1.intersect(s2)
@@ -109,8 +109,8 @@ test "indexset_union_intersect" {
 
 ///|
 test "indexset_difference" {
-  let s1 = IndexSet::from_array([1, 2, 3])
-  let s2 = IndexSet::from_array([2, 3, 4])
+  let s1 = @indexmap.IndexSet::from_array([1, 2, 3])
+  let s2 = @indexmap.IndexSet::from_array([2, 3, 4])
   let d = s1.difference(s2)
   assert_true(d.len() == 1)
   assert_true(d.contains(1))
@@ -118,8 +118,8 @@ test "indexset_difference" {
 
 ///|
 test "indexset_subset_superset" {
-  let s1 = IndexSet::from_array([1, 2])
-  let s2 = IndexSet::from_array([1, 2, 3])
+  let s1 = @indexmap.IndexSet::from_array([1, 2])
+  let s2 = @indexmap.IndexSet::from_array([1, 2, 3])
   assert_true(s1.is_subset(s2))
   assert_true(s2.is_superset(s1))
   assert_true(!s2.is_subset(s1))
@@ -127,9 +127,9 @@ test "indexset_subset_superset" {
 
 ///|
 test "indexset_deterministic_trait" {
-  let s1 = IndexSet::from_array([1, 2, 3])
-  let s2 = IndexSet::from_array([1, 2, 3])
-  let s3 = IndexSet::from_array([1, 2, 4])
+  let s1 = @indexmap.IndexSet::from_array([1, 2, 3])
+  let s2 = @indexmap.IndexSet::from_array([1, 2, 3])
+  let s3 = @indexmap.IndexSet::from_array([1, 2, 4])
   assert_true(s1.fingerprint() == s2.fingerprint())
   assert_true(s1.fingerprint() != s3.fingerprint())
   assert_true(s1.ordered_eq(s2))
@@ -138,8 +138,8 @@ test "indexset_deterministic_trait" {
 
 ///|
 test "indexset_symmetric_difference" {
-  let s1 = IndexSet::from_array([1, 2, 3])
-  let s2 = IndexSet::from_array([2, 3, 4])
+  let s1 = @indexmap.IndexSet::from_array([1, 2, 3])
+  let s2 = @indexmap.IndexSet::from_array([2, 3, 4])
   let sd = s1.symmetric_difference(s2)
   assert_true(sd.contains(1))
   assert_true(sd.contains(4))
@@ -149,22 +149,22 @@ test "indexset_symmetric_difference" {
 
 ///|
 test "indexset_is_disjoint" {
-  let s1 = IndexSet::from_array([1, 2])
-  let s2 = IndexSet::from_array([3, 4])
+  let s1 = @indexmap.IndexSet::from_array([1, 2])
+  let s2 = @indexmap.IndexSet::from_array([3, 4])
   assert_true(s1.is_disjoint(s2))
-  let s3 = IndexSet::from_array([2, 3])
+  let s3 = @indexmap.IndexSet::from_array([2, 3])
   assert_true(!s1.is_disjoint(s3))
 }
 
 ///|
 test "indexset_empty_fingerprint" {
-  let s : IndexSet[Int] = IndexSet::new()
+  let s : @indexmap.IndexSet[Int32] = @indexmap.IndexSet::new()
   assert_true(s.fingerprint() == @fp.fnv_offset_basis)
 }
 
 ///|
 test "indexset_single_element" {
-  let s : IndexSet[Int] = IndexSet::new()
+  let s : @indexmap.IndexSet[Int32] = @indexmap.IndexSet::new()
   s.insert(42)
   assert_true(s.len() == 1)
   assert_true(s.contains(42))

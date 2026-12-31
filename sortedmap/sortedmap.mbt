@@ -7,12 +7,12 @@ pub struct SortedMap[K, V] {
 
 ///|
 pub impl[K : Debug, V : Debug] Debug for SortedMap[K, V] with fn to_repr(self) -> Repr {
-  Repr::ctor("SortedMap", [(Some("entries"), to_repr(self.entries))])
+  Repr::ctor("SortedMap", [(Some("entries"), Repr(self.entries))])
 }
 
 ///|
 pub fn[K, V] SortedMap::new() -> SortedMap[K, V] {
-  { entries: [], fp_cache: 0UL, fp_dirty: true }
+  { entries: [], fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -42,7 +42,7 @@ pub fn[K, V] SortedMap::from_sorted_entries(
     copied.push(entries[i])
     i = i + 1
   }
-  { entries: copied, fp_cache: 0UL, fp_dirty: true }
+  { entries: copied, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -56,7 +56,7 @@ pub fn[K : Compare, V] SortedMap::clone(
 fn[K : Compare, V] SortedMap::binary_search(
   self : SortedMap[K, V],
   key : K,
-) -> Int {
+) -> Int32 {
   let mut lo = 0
   let mut hi = self.entries.length() - 1
   while lo <= hi {
@@ -113,7 +113,7 @@ pub fn[K : Compare, V] SortedMap::contains(
 }
 
 ///|
-pub fn[K, V] SortedMap::len(self : SortedMap[K, V]) -> Int {
+pub fn[K, V] SortedMap::len(self : SortedMap[K, V]) -> Int32 {
   self.entries.length()
 }
 
@@ -297,7 +297,7 @@ pub fn[K, V] SortedMap::filter(
     }
     i = i + 1
   }
-  { entries: new_entries, fp_cache: 0UL, fp_dirty: true }
+  { entries: new_entries, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -311,7 +311,7 @@ pub fn[K, V, R] SortedMap::map_values(
     new_entries.push((self.entries[i].0, f(self.entries[i].1)))
     i = i + 1
   }
-  { entries: new_entries, fp_cache: 0UL, fp_dirty: true }
+  { entries: new_entries, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -348,7 +348,7 @@ pub fn[K : Compare, V] SortedMap::merge(
     new_entries.push(other.entries[j])
     j = j + 1
   }
-  { entries: new_entries, fp_cache: 0UL, fp_dirty: true }
+  { entries: new_entries, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -411,7 +411,7 @@ pub fn[K : Compare, V] SortedMap::upper_bound(
 }
 
 ///|
-pub impl[K, V] @traits.Collection for SortedMap[K, V] with fn len(self) -> Int {
+pub impl[K, V] @traits.Collection for SortedMap[K, V] with fn len(self) -> Int32 {
   self.entries.length()
 }
 
@@ -432,8 +432,8 @@ pub impl[K : Compare + Hash + Eq, V : Hash + Eq] @traits.Deterministic for Sorte
   let mut i = 0
   while i < self.entries.length() {
     h = @fp.fnv1a_hash_int(i, h)
-    h = @fp.fnv1a_hash_int(self.entries[i].0.hash(), h)
-    h = @fp.fnv1a_hash_int(self.entries[i].1.hash(), h)
+    h = @fp.fnv1a_hash_int(Hash::hash(self.entries[i].0), h)
+    h = @fp.fnv1a_hash_int(Hash::hash(self.entries[i].1), h)
     i = i + 1
   }
   self.fp_cache = h
@@ -491,3 +491,6 @@ pub impl[K : Eq, V : Eq] Eq for SortedMap[K, V] with fn equal(
   }
   true
 }
+
+///|
+pub extend SortedMap with @traits.Deterministic::{fingerprint, ordered_eq}

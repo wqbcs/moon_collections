@@ -4,7 +4,7 @@ pub fn[K : Hash + Eq, V] new_index_map() -> @indexmap.IndexMap[K, V] {
 }
 
 ///|
-pub fn new_bit_set(capacity : Int) -> @bitmask.BitSet {
+pub fn new_bit_set(capacity : Int32) -> @bitmask.BitSet {
   @bitmask.BitSet::new(capacity)
 }
 
@@ -36,7 +36,7 @@ pub fn[V] new_compact_int_map() -> @compactintmap.CompactIntMap[V] {
 }
 
 ///|
-pub fn new_disjoint_set(size : Int) -> @disjointset.DisjointSet {
+pub fn new_disjoint_set(size : Int32) -> @disjointset.DisjointSet {
   @disjointset.DisjointSet::new(size)
 }
 
@@ -46,7 +46,7 @@ pub fn new_rolling_fingerprint() -> @fp.RollingFingerprint {
 }
 
 ///|
-pub fn fingerprint_ints(ints : Array[Int]) -> UInt64 {
+pub fn fingerprint_ints(ints : Array[Int32]) -> UInt64 {
   @fp.fingerprint_ints(ints)
 }
 
@@ -56,12 +56,12 @@ pub fn fingerprint_strings(strings : Array[String]) -> UInt64 {
 }
 
 ///|
-pub fn[T] new_ring_buffer(capacity : Int) -> @ringbuffer.RingBuffer[T] {
+pub fn[T] new_ring_buffer(capacity : Int32) -> @ringbuffer.RingBuffer[T] {
   @ringbuffer.RingBuffer::new(capacity)
 }
 
 ///|
-pub fn[V] new_sparse_set(capacity : Int) -> @sparseset.SparseSet[V] {
+pub fn[V] new_sparse_set(capacity : Int32) -> @sparseset.SparseSet[V] {
   @sparseset.SparseSet::new(capacity)
 }
 
@@ -104,16 +104,16 @@ pub fn[K : Hash + Eq] to_index_set(
 }
 
 ///|
-pub fn lcs_length(old : Array[Int], new : Array[Int]) -> Int {
+pub fn lcs_length(old : Array[Int32], new : Array[Int32]) -> Int32 {
   @diff.lcs_length(old, new)
 }
 
 ///|
-pub fn edit_distance(old : Array[Int], new : Array[Int]) -> Int {
+pub fn edit_distance(old : Array[Int32], new : Array[Int32]) -> Int32 {
   @diff.edit_distance(old, new)
 }
 
 ///|
-pub fn[T : @traits.Collection] collection_len(c : T) -> Int {
+pub fn[T : @traits.Collection] collection_len(c : T) -> Int32 {
   c.len()
 }

@@ -49,7 +49,7 @@ test "sortedmap_range" {
 ///|
 test "sortedmap_filter" {
   let m = @sortedmap.SortedMap::from_array([(1, 10), (2, 20), (3, 30)])
-  let f = m.filter(fn(k : Int, _v : Int) -> Bool { k >= 2 })
+  let f = m.filter(fn(k : Int32, _v : Int32) -> Bool { k >= 2 })
   assert_true(f.len() == 2)
   assert_true(f.get(1) == None)
   assert_true(f.get(2) == Some(20))
@@ -59,7 +59,7 @@ test "sortedmap_filter" {
 test "sortedmap_merge" {
   let m1 = @sortedmap.SortedMap::from_array([(1, 10), (2, 20)])
   let m2 = @sortedmap.SortedMap::from_array([(2, 30), (3, 40)])
-  let merged = m1.merge(m2, fn(a : Int, b : Int) -> Int { a + b })
+  let merged = m1.merge(m2, fn(a : Int32, b : Int32) -> Int32 { a + b })
   assert_true(merged.get(1) == Some(10))
   assert_true(merged.get(2) == Some(50))
   assert_true(merged.get(3) == Some(40))
@@ -140,14 +140,14 @@ test "sortedmap_values_and_iter" {
 test "sortedmap_each" {
   let m = @sortedmap.SortedMap::from_array([(1, 10), (2, 20)])
   let mut sum = 0
-  m.each(fn(_k : Int, v : Int) -> Unit { sum = sum + v })
+  m.each(fn(_k : Int32, v : Int32) -> Unit { sum = sum + v })
   assert_true(sum == 30)
 }
 
 ///|
 test "sortedmap_map_values" {
   let m = @sortedmap.SortedMap::from_array([(1, 10), (2, 20)])
-  let mapped = m.map_values(fn(v : Int) -> String { repr(v) })
+  let mapped = m.map_values(fn(v : Int32) -> String { repr(v) })
   assert_true(mapped.get(1) == Some("10"))
   assert_true(mapped.get(2) == Some("20"))
 }
@@ -172,7 +172,7 @@ test "sortedmap_to_array" {
   let m = @sortedmap.SortedMap::from_array([(1, "a"), (2, "b"), (3, "c")])
   let arr = m.to_array()
   assert_true(arr == [(1, "a"), (2, "b"), (3, "c")])
-  let empty : @sortedmap.SortedMap[Int, String] = @sortedmap.SortedMap::new()
+  let empty : @sortedmap.SortedMap[Int32, String] = @sortedmap.SortedMap::new()
   assert_true(empty.to_array() == [])
   // from_sorted_entries must not alias the caller's array.
   let source = [(1, "a"), (2, "b")]
@@ -202,7 +202,7 @@ test "sortedmap_to_array_and_arrays" {
 
 ///|
 test "sortedmap_empty" {
-  let m : @sortedmap.SortedMap[Int, String] = @sortedmap.SortedMap::new()
+  let m : @sortedmap.SortedMap[Int32, String] = @sortedmap.SortedMap::new()
   assert_true(m.is_empty())
   assert_true(m.min_key() == None)
   assert_true(m.max_key() == None)
@@ -213,12 +213,12 @@ test "sortedmap_empty" {
 test "sortedmap_get_or_insert_with" {
   let m = @sortedmap.SortedMap::new()
   let mut called = false
-  let v1 = m.get_or_insert_with(1, fn() -> Int {
+  let v1 = m.get_or_insert_with(1, fn() -> Int32 {
     called = true
     42
   })
   assert_true(v1 == 42)
   assert_true(called)
-  let v2 = m.get_or_insert_with(1, fn() -> Int { 99 })
+  let v2 = m.get_or_insert_with(1, fn() -> Int32 { 99 })
   assert_true(v2 == 42)
 }

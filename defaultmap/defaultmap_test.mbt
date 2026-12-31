@@ -1,6 +1,6 @@
 ///|
 test "defaultmap_basic" {
-  let m = @defaultmap.DefaultMap::new(fn() -> Int { 0 })
+  let m = @defaultmap.DefaultMap::new(fn() -> Int32 { 0 })
   assert_true(m.get("x") == 0)
   ignore(m.insert("x", 10))
   assert_true(m.get("x") == 10)
@@ -9,7 +9,7 @@ test "defaultmap_basic" {
 
 ///|
 test "defaultmap_get_or_insert" {
-  let m = @defaultmap.DefaultMap::new(fn() -> Int { 42 })
+  let m = @defaultmap.DefaultMap::new(fn() -> Int32 { 42 })
   let v1 = m.get_or_insert("key")
   assert_true(v1 == 42)
   ignore(m.insert("key", 100))
@@ -19,10 +19,10 @@ test "defaultmap_get_or_insert" {
 
 ///|
 test "defaultmap_update" {
-  let m = @defaultmap.DefaultMap::new(fn() -> Int { 0 })
-  m.update("cnt", fn(v : Int) -> Int { v + 1 })
+  let m = @defaultmap.DefaultMap::new(fn() -> Int32 { 0 })
+  m.update("cnt", fn(v : Int32) -> Int32 { v + 1 })
   assert_true(m.get("cnt") == 1)
-  m.update("cnt", fn(v : Int) -> Int { v + 1 })
+  m.update("cnt", fn(v : Int32) -> Int32 { v + 1 })
   assert_true(m.get("cnt") == 2)
 }
 
@@ -36,7 +36,7 @@ test "defaultmap_remove" {
 
 ///|
 test "defaultmap_len_and_contains" {
-  let m = @defaultmap.DefaultMap::new(fn() -> Int { -1 })
+  let m = @defaultmap.DefaultMap::new(fn() -> Int32 { -1 })
   assert_true(m.is_empty())
   ignore(m.insert("a", 1))
   ignore(m.insert("b", 2))
@@ -47,26 +47,26 @@ test "defaultmap_len_and_contains" {
 
 ///|
 test "defaultmap_iter" {
-  let m = @defaultmap.DefaultMap::from_array(fn() -> Int { 0 }, [
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
     ("x", 1),
     ("y", 2),
     ("z", 3),
   ])
   let mut sum = 0
-  m.iter().each(fn(pair : (String, Int)) -> Unit { sum = sum + pair.1 })
+  m.iter().each(fn(pair : (String, Int32)) -> Unit { sum = sum + pair.1 })
   assert_true(sum == 6)
 }
 
 ///|
 test "defaultmap_each_entry" {
-  let m = @defaultmap.DefaultMap::from_array(fn() -> Int { 0 }, [
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
     ("a", 10),
     ("b", 20),
   ])
-  let indices : Array[Int] = []
+  let indices : Array[Int32] = []
   let keys : Array[String] = []
-  let vals : Array[Int] = []
-  m.each_entry(fn(i : Int, k : String, v : Int) -> Unit {
+  let vals : Array[Int32] = []
+  m.each_entry(fn(i : Int32, k : String, v : Int32) -> Unit {
     indices.push(i)
     keys.push(k)
     vals.push(v)
@@ -78,21 +78,21 @@ test "defaultmap_each_entry" {
 
 ///|
 test "defaultmap_each_entry_empty" {
-  let m = @defaultmap.DefaultMap::new(fn() -> Int { 0 })
+  let m = @defaultmap.DefaultMap::new(fn() -> Int32 { 0 })
   let mut called = false
-  m.each_entry(fn(_i : Int, _k : String, _v : Int) -> Unit { called = true })
+  m.each_entry(fn(_i : Int32, _k : String, _v : Int32) -> Unit { called = true })
   assert_true(!called)
 }
 
 ///|
 test "defaultmap_retain" {
-  let m = @defaultmap.DefaultMap::from_array(fn() -> Int { 0 }, [
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
     ("a", 1),
     ("b", 2),
     ("c", 3),
     ("d", 4),
   ])
-  m.retain(fn(_k : String, v : Int) -> Bool { v % 2 == 0 })
+  m.retain(fn(_k : String, v : Int32) -> Bool { v % 2 == 0 })
   assert_true(m.len() == 2)
   assert_true(!m.contains("a"))
   assert_true(m.contains("b"))
@@ -102,27 +102,27 @@ test "defaultmap_retain" {
 
 ///|
 test "defaultmap_retain_all" {
-  let m = @defaultmap.DefaultMap::from_array(fn() -> Int { 0 }, [
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
     ("a", 1),
     ("b", 2),
   ])
-  m.retain(fn(_k : String, _v : Int) -> Bool { true })
+  m.retain(fn(_k : String, _v : Int32) -> Bool { true })
   assert_true(m.len() == 2)
 }
 
 ///|
 test "defaultmap_retain_none" {
-  let m = @defaultmap.DefaultMap::from_array(fn() -> Int { 0 }, [
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
     ("a", 1),
     ("b", 2),
   ])
-  m.retain(fn(_k : String, _v : Int) -> Bool { false })
+  m.retain(fn(_k : String, _v : Int32) -> Bool { false })
   assert_true(m.is_empty())
 }
 
 ///|
 test "defaultmap_values" {
-  let m = @defaultmap.DefaultMap::from_array(fn() -> Int { 0 }, [
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
     ("a", 10),
     ("b", 20),
     ("c", 30),
@@ -135,7 +135,7 @@ test "defaultmap_values" {
 
 ///|
 test "defaultmap_values_empty" {
-  let m : @defaultmap.DefaultMap[String, Int] = @defaultmap.DefaultMap::new(fn() -> Int {
+  let m : @defaultmap.DefaultMap[String, Int32] = @defaultmap.DefaultMap::new(fn() -> Int32 {
     0
   })
   let vals = m.values().to_array()

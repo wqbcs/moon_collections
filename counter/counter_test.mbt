@@ -80,7 +80,7 @@ test "counter_set_and_remove" {
 
 ///|
 test "counter_int_key" {
-  let c : @counter.Counter[Int] = @counter.Counter::new()
+  let c : @counter.Counter[Int32] = @counter.Counter::new()
   c.add(1)
   c.add(2)
   c.add(1)
@@ -98,7 +98,7 @@ test "counter_iter" {
 ///|
 test "counter_filter" {
   let c = @counter.Counter::from_array(["a", "b", "a", "c", "a"])
-  let filtered = c.filter(fn(_k : String, v : Int) -> Bool { v >= 2 })
+  let filtered = c.filter(fn(_k : String, v : Int32) -> Bool { v >= 2 })
   assert_true(filtered.len() == 1)
   assert_true(filtered.get("a") == 3)
 }
@@ -106,7 +106,7 @@ test "counter_filter" {
 ///|
 test "counter_map_keys" {
   let c = @counter.Counter::from_array(["a", "b", "a"])
-  let mapped = c.map_keys(fn(k : String) -> Int { k.length() })
+  let mapped = c.map_keys(fn(k : String) -> Int32 { k.length() })
   assert_true(mapped.get(1) == 3)
 }
 
@@ -218,7 +218,7 @@ test "counter_most_common_stable_sort" {
 ///|
 test "counter_retain" {
   let c = @counter.Counter::from_array(["a", "b", "a", "c", "a"])
-  c.retain(fn(_k : String, v : Int) -> Bool { v >= 2 })
+  c.retain(fn(_k : String, v : Int32) -> Bool { v >= 2 })
   assert_true(c.len() == 1)
   assert_true(c.get("a") == 3)
   assert_true(c.get("b") == 0)

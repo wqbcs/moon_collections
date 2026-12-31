@@ -3,7 +3,7 @@ pub fn[K : Compare, V] to_sorted_map(
   im : @indexmap.IndexMap[K, V],
 ) -> @sortedmap.SortedMap[K, V] {
   let arr = im.to_array()
-  arr.sort_by(fn(a : (K, V), b : (K, V)) -> Int { a.0.compare(b.0) })
+  arr.sort_by(fn(a : (K, V), b : (K, V)) -> Int32 { a.0.compare(b.0) })
   @sortedmap.SortedMap::from_sorted_entries(arr)
 }
 

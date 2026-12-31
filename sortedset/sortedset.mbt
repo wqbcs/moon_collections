@@ -11,12 +11,12 @@ pub struct SortedSet[K] {
 
 ///|
 pub impl[K : Debug] Debug for SortedSet[K] with fn to_repr(self) -> Repr {
-  Repr::ctor("SortedSet", [(Some("keys"), to_repr(self.keys))])
+  Repr::ctor("SortedSet", [(Some("keys"), Repr(self.keys))])
 }
 
 ///|
 pub fn[K] SortedSet::new() -> SortedSet[K] {
-  { keys: [], fp_cache: 0UL, fp_dirty: true }
+  { keys: [], fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -27,7 +27,7 @@ pub fn[K : Compare] SortedSet::from_array(arr : Array[K]) -> SortedSet[K] {
     sorted.push(arr[i])
     i = i + 1
   }
-  sorted.sort_by(fn(a : K, b : K) -> Int { a.compare(b) })
+  sorted.sort_by(fn(a : K, b : K) -> Int32 { a.compare(b) })
   let keys : Array[K] = []
   let mut j = 0
   while j < sorted.length() {
@@ -41,7 +41,7 @@ pub fn[K : Compare] SortedSet::from_array(arr : Array[K]) -> SortedSet[K] {
     }
     j = j + 1
   }
-  { keys, fp_cache: 0UL, fp_dirty: true }
+  { keys, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -69,7 +69,7 @@ pub fn[K : Compare] SortedSet::from_sorted_array(
     keys.push(arr[j])
     j = j + 1
   }
-  { keys, fp_cache: 0UL, fp_dirty: true }
+  { keys, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -80,12 +80,12 @@ pub fn[K] SortedSet::clone(self : SortedSet[K]) -> SortedSet[K] {
     keys.push(self.keys[i])
     i = i + 1
   }
-  { keys, fp_cache: self.fp_cache, fp_dirty: self.fp_dirty }
+  { keys, fp_cache: self.fp_cache, fp_dirty: self.fp_dirty, }
 }
 
 ///|
 /// Binary search. Returns the index when found, otherwise `-(insert_pos + 1)`.
-fn[K : Compare] SortedSet::binary_search(self : SortedSet[K], key : K) -> Int {
+fn[K : Compare] SortedSet::binary_search(self : SortedSet[K], key : K) -> Int32 {
   let mut lo = 0
   let mut hi = self.keys.length() - 1
   while lo <= hi {
@@ -134,7 +134,7 @@ pub fn[K : Compare] SortedSet::contains(self : SortedSet[K], key : K) -> Bool {
 }
 
 ///|
-pub fn[K] SortedSet::len(self : SortedSet[K]) -> Int {
+pub fn[K] SortedSet::len(self : SortedSet[K]) -> Int32 {
   self.keys.length()
 }
 
@@ -244,7 +244,7 @@ pub fn[K : Compare] SortedSet::range(
 }
 
 ///|
-pub fn[K] SortedSet::get_index(self : SortedSet[K], index : Int) -> K? {
+pub fn[K] SortedSet::get_index(self : SortedSet[K], index : Int32) -> K? {
   if index >= 0 && index < self.keys.length() {
     Some(self.keys[index])
   } else {
@@ -256,7 +256,7 @@ pub fn[K] SortedSet::get_index(self : SortedSet[K], index : Int) -> K? {
 pub fn[K : Compare] SortedSet::get_index_of(
   self : SortedSet[K],
   key : K,
-) -> Int? {
+) -> Int32? {
   let idx = SortedSet::binary_search(self, key)
   if idx >= 0 {
     Some(idx)
@@ -321,7 +321,7 @@ pub fn[K] SortedSet::filter(
     }
     i = i + 1
   }
-  { keys: kept, fp_cache: 0UL, fp_dirty: true }
+  { keys: kept, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -354,7 +354,7 @@ pub fn[K : Compare] SortedSet::union(
     keys.push(other.keys[j])
     j = j + 1
   }
-  { keys, fp_cache: 0UL, fp_dirty: true }
+  { keys, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -377,7 +377,7 @@ pub fn[K : Compare] SortedSet::intersect(
       j = j + 1
     }
   }
-  { keys, fp_cache: 0UL, fp_dirty: true }
+  { keys, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -404,7 +404,7 @@ pub fn[K : Compare] SortedSet::difference(
     keys.push(self.keys[i])
     i = i + 1
   }
-  { keys, fp_cache: 0UL, fp_dirty: true }
+  { keys, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -436,7 +436,7 @@ pub fn[K : Compare] SortedSet::symmetric_difference(
     keys.push(other.keys[j])
     j = j + 1
   }
-  { keys, fp_cache: 0UL, fp_dirty: true }
+  { keys, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -492,7 +492,7 @@ pub fn[K : Compare] SortedSet::is_disjoint(
 }
 
 ///|
-pub impl[K] @traits.Collection for SortedSet[K] with fn len(self) -> Int {
+pub impl[K] @traits.Collection for SortedSet[K] with fn len(self) -> Int32 {
   self.keys.length()
 }
 
@@ -512,7 +512,7 @@ pub impl[K : Compare + Hash + Eq] @traits.Deterministic for SortedSet[K] with fn
   let mut i = 0
   while i < self.keys.length() {
     h = @fp.fnv1a_hash_int(i, h)
-    h = @fp.fnv1a_hash_int(self.keys[i].hash(), h)
+    h = @fp.fnv1a_hash_int(Hash::hash(self.keys[i]), h)
     i = i + 1
   }
   self.fp_cache = h
@@ -555,3 +555,6 @@ pub impl[K : Eq] Eq for SortedSet[K] with fn equal(
   }
   true
 }
+
+///|
+pub extend SortedSet with @traits.Deterministic::{fingerprint, ordered_eq}

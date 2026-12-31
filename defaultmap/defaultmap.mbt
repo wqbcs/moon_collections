@@ -1,14 +1,15 @@
 ///|
+#derive(Debug)
 pub struct DefaultMap[K, V] {
   map : @indexmap.IndexMap[K, V]
   default_fn : () -> V
-} derive(Debug)
+}
 
 ///|
 pub fn[K : Hash + Eq, V] DefaultMap::new(
   default_fn : () -> V,
 ) -> DefaultMap[K, V] {
-  { map: @indexmap.IndexMap::new(), default_fn }
+  { map: @indexmap.IndexMap::new(), default_fn, }
 }
 
 ///|
@@ -45,7 +46,7 @@ pub fn[K : Hash + Eq, V] DefaultMap::contains(
 }
 
 ///|
-pub fn[K, V] DefaultMap::len(self : DefaultMap[K, V]) -> Int {
+pub fn[K, V] DefaultMap::len(self : DefaultMap[K, V]) -> Int32 {
   self.map.len()
 }
 
@@ -107,7 +108,7 @@ pub fn[K, V] DefaultMap::each(
 }
 
 ///|
-pub impl[K, V] @traits.Collection for DefaultMap[K, V] with fn len(self) -> Int {
+pub impl[K, V] @traits.Collection for DefaultMap[K, V] with fn len(self) -> Int32 {
   self.map.len()
 }
 
@@ -150,7 +151,7 @@ pub fn[K, V] DefaultMap::values_array(self : DefaultMap[K, V]) -> Array[V] {
 ///|
 pub fn[K, V] DefaultMap::each_entry(
   self : DefaultMap[K, V],
-  f : (Int, K, V) -> Unit,
+  f : (Int32, K, V) -> Unit,
 ) -> Unit {
   let mut i = 0
   self.map.each(fn(k : K, v : V) -> Unit {
@@ -180,3 +181,6 @@ pub fn[K : Hash + Eq, V] DefaultMap::from_array(
   }
   dm
 }
+
+///|
+pub extend DefaultMap with @traits.Deterministic::{fingerprint, ordered_eq}

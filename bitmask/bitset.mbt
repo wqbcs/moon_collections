@@ -1,13 +1,13 @@
 ///|
 pub struct BitSet {
   bits : Array[UInt64]
-  mut len : Int
+  mut len : Int32
   mut fp_cache : UInt64
   mut fp_dirty : Bool
 }
 
 ///|
-fn bitset_logical_blocks(len : Int) -> Int {
+fn bitset_logical_blocks(len : Int32) -> Int32 {
   if len <= 0 {
     0
   } else {
@@ -16,7 +16,7 @@ fn bitset_logical_blocks(len : Int) -> Int {
 }
 
 ///|
-fn bitset_last_block_mask(len : Int) -> UInt64 {
+fn bitset_last_block_mask(len : Int32) -> UInt64 {
   let rem = len % 64
   if rem == 0 {
     0UL.lnot()
@@ -26,7 +26,7 @@ fn bitset_last_block_mask(len : Int) -> UInt64 {
 }
 
 ///|
-fn bitset_block_mask(block : Int, len : Int) -> UInt64 {
+fn bitset_block_mask(block : Int32, len : Int32) -> UInt64 {
   let blocks = bitset_logical_blocks(len)
   if block < 0 || block >= blocks {
     0UL
@@ -38,7 +38,7 @@ fn bitset_block_mask(block : Int, len : Int) -> UInt64 {
 }
 
 ///|
-fn bitset_block_at(bits : Array[UInt64], block : Int) -> UInt64 {
+fn bitset_block_at(bits : Array[UInt64], block : Int32) -> UInt64 {
   if block >= 0 && block < bits.length() {
     bits[block]
   } else {
@@ -82,13 +82,13 @@ pub impl Eq for BitSet with fn equal(self, other) -> Bool {
 ///|
 pub impl Debug for BitSet with fn to_repr(self) -> Repr {
   Repr::ctor("BitSet", [
-    (Some("bits"), to_repr(self.bits)),
-    (Some("len"), to_repr(self.len)),
+    (Some("bits"), Repr(self.bits)),
+    (Some("len"), Repr(self.len)),
   ])
 }
 
 ///|
-pub fn BitSet::new(capacity : Int) -> BitSet {
+pub fn BitSet::new(capacity : Int32) -> BitSet {
   let bits_per_block = 64
   let cap = if capacity <= 0 { 0 } else { capacity }
   let num_blocks = if cap == 0 {
@@ -105,7 +105,7 @@ pub fn BitSet::new(capacity : Int) -> BitSet {
 }
 
 ///|
-pub fn BitSet::from_indices(indices : Array[Int]) -> BitSet {
+pub fn BitSet::from_indices(indices : Array[Int32]) -> BitSet {
   let mut max_idx = -1
   let mut i = 0
   while i < indices.length() {
@@ -124,7 +124,7 @@ pub fn BitSet::from_indices(indices : Array[Int]) -> BitSet {
 }
 
 ///|
-fn BitSet::ensure_capacity(self : BitSet, index : Int) -> Unit {
+fn BitSet::ensure_capacity(self : BitSet, index : Int32) -> Unit {
   let bits_per_block = 64
   let needed = index / bits_per_block + 1
   while self.bits.length() < needed {
@@ -137,7 +137,7 @@ fn BitSet::ensure_capacity(self : BitSet, index : Int) -> Unit {
 }
 
 ///|
-pub fn BitSet::set(self : BitSet, index : Int) -> Unit {
+pub fn BitSet::set(self : BitSet, index : Int32) -> Unit {
   if index < 0 {
     return
   }
@@ -151,7 +151,7 @@ pub fn BitSet::set(self : BitSet, index : Int) -> Unit {
 }
 
 ///|
-pub fn BitSet::clear(self : BitSet, index : Int) -> Unit {
+pub fn BitSet::clear(self : BitSet, index : Int32) -> Unit {
   if index < 0 {
     return
   }
@@ -167,7 +167,7 @@ pub fn BitSet::clear(self : BitSet, index : Int) -> Unit {
 }
 
 ///|
-pub fn BitSet::toggle(self : BitSet, index : Int) -> Unit {
+pub fn BitSet::toggle(self : BitSet, index : Int32) -> Unit {
   if index < 0 {
     return
   }
@@ -181,7 +181,7 @@ pub fn BitSet::toggle(self : BitSet, index : Int) -> Unit {
 }
 
 ///|
-pub fn BitSet::contains(self : BitSet, index : Int) -> Bool {
+pub fn BitSet::contains(self : BitSet, index : Int32) -> Bool {
   if index < 0 || index >= self.len {
     return false
   }
@@ -196,7 +196,7 @@ pub fn BitSet::contains(self : BitSet, index : Int) -> Bool {
 }
 
 ///|
-pub fn BitSet::count_ones(self : BitSet) -> Int {
+pub fn BitSet::count_ones(self : BitSet) -> Int32 {
   let blocks = bitset_logical_blocks(self.len)
   let mut total = 0
   let mut i = 0
@@ -209,7 +209,7 @@ pub fn BitSet::count_ones(self : BitSet) -> Int {
 }
 
 ///|
-pub fn BitSet::count_zeros(self : BitSet) -> Int {
+pub fn BitSet::count_zeros(self : BitSet) -> Int32 {
   self.len - BitSet::count_ones(self)
 }
 
@@ -219,7 +219,7 @@ pub fn BitSet::is_empty(self : BitSet) -> Bool {
 }
 
 ///|
-pub fn BitSet::length(self : BitSet) -> Int {
+pub fn BitSet::length(self : BitSet) -> Int32 {
   self.len
 }
 
@@ -231,11 +231,11 @@ pub fn BitSet::clone(self : BitSet) -> BitSet {
     new_bits.push(self.bits[i])
     i = i + 1
   }
-  { bits: new_bits, len: self.len, fp_cache: 0UL, fp_dirty: true }
+  { bits: new_bits, len: self.len, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
-pub fn BitSet::extend_(self : BitSet, additional : Int) -> Unit {
+pub fn BitSet::extend_(self : BitSet, additional : Int32) -> Unit {
   if additional <= 0 {
     return
   }
@@ -439,16 +439,16 @@ pub fn BitSet::set_all(self : BitSet) -> Unit {
 
 ///|
 pub fn BitSet::none() -> BitSet {
-  { bits: [0UL], len: 0, fp_cache: 0UL, fp_dirty: true }
+  { bits: [0UL], len: 0, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
-pub fn BitSet::capacity(self : BitSet) -> Int {
+pub fn BitSet::capacity(self : BitSet) -> Int32 {
   self.bits.length() * 64
 }
 
 ///|
-pub fn BitSet::first_one(self : BitSet) -> Int? {
+pub fn BitSet::first_one(self : BitSet) -> Int32? {
   let bits_per_block = 64
   let mut block = 0
   while block < self.bits.length() {
@@ -473,7 +473,7 @@ pub fn BitSet::first_one(self : BitSet) -> Int? {
 }
 
 ///|
-pub fn BitSet::last_one(self : BitSet) -> Int? {
+pub fn BitSet::last_one(self : BitSet) -> Int32? {
   if self.len == 0 {
     return None
   }
@@ -501,7 +501,7 @@ pub fn BitSet::last_one(self : BitSet) -> Int? {
 }
 
 ///|
-pub fn BitSet::next_one(self : BitSet, from : Int) -> Int? {
+pub fn BitSet::next_one(self : BitSet, from : Int32) -> Int32? {
   if from < 0 || from >= self.len {
     return None
   }
@@ -531,7 +531,7 @@ pub fn BitSet::next_one(self : BitSet, from : Int) -> Int? {
 }
 
 ///|
-pub fn BitSet::prev_one(self : BitSet, from : Int) -> Int? {
+pub fn BitSet::prev_one(self : BitSet, from : Int32) -> Int32? {
   if from < 0 || self.len == 0 {
     return None
   }
@@ -562,8 +562,8 @@ pub fn BitSet::prev_one(self : BitSet, from : Int) -> Int? {
 }
 
 ///|
-pub fn BitSet::to_indices(self : BitSet) -> Array[Int] {
-  let result : Array[Int] = []
+pub fn BitSet::to_indices(self : BitSet) -> Array[Int32] {
+  let result : Array[Int32] = []
   let mut i = 0
   while i < self.len {
     if BitSet::contains(self, i) {
@@ -575,7 +575,7 @@ pub fn BitSet::to_indices(self : BitSet) -> Array[Int] {
 }
 
 ///|
-pub fn BitSet::resize(self : BitSet, new_len : Int) -> Unit {
+pub fn BitSet::resize(self : BitSet, new_len : Int32) -> Unit {
   if new_len < 0 {
     return
   }
@@ -592,7 +592,7 @@ pub fn BitSet::resize(self : BitSet, new_len : Int) -> Unit {
 }
 
 ///|
-pub fn BitSet::truncate(self : BitSet, new_len : Int) -> Unit {
+pub fn BitSet::truncate(self : BitSet, new_len : Int32) -> Unit {
   if new_len < 0 || new_len >= self.len {
     return
   }
@@ -620,7 +620,7 @@ pub fn BitSet::all_set(self : BitSet) -> Bool {
 }
 
 ///|
-pub fn BitSet::first_zero(self : BitSet) -> Int? {
+pub fn BitSet::first_zero(self : BitSet) -> Int32? {
   let bits_per_block = 64
   let mut block = 0
   while block < self.bits.length() {
@@ -657,7 +657,7 @@ pub fn BitSet::first_zero(self : BitSet) -> Int? {
 }
 
 ///|
-pub fn BitSet::last_zero(self : BitSet) -> Int? {
+pub fn BitSet::last_zero(self : BitSet) -> Int32? {
   if self.len == 0 {
     return None
   }
@@ -697,13 +697,13 @@ pub fn BitSet::last_zero(self : BitSet) -> Int? {
 }
 
 ///|
-pub fn BitSet::iter_ones(self : BitSet) -> Iter[Int] {
+pub fn BitSet::iter_ones(self : BitSet) -> Iter[Int32] {
   BitSet::to_indices(self).iter()
 }
 
 ///|
-pub fn BitSet::iter_zeros(self : BitSet) -> Iter[Int] {
-  let result : Array[Int] = []
+pub fn BitSet::iter_zeros(self : BitSet) -> Iter[Int32] {
+  let result : Array[Int32] = []
   let mut i = 0
   while i < self.len {
     if !BitSet::contains(self, i) {
@@ -771,7 +771,7 @@ pub fn BitSet::difference_with(self : BitSet, other : BitSet) -> Unit {
 }
 
 ///|
-pub impl @traits.Collection for BitSet with fn len(self) -> Int {
+pub impl @traits.Collection for BitSet with fn len(self) -> Int32 {
   self.len
 }
 
@@ -817,3 +817,9 @@ pub impl @traits.Deterministic for BitSet with fn ordered_eq(self, other) -> Boo
   }
   true
 }
+
+///|
+pub extend BitSet with @traits.Deterministic::{fingerprint, ordered_eq}
+
+///|
+pub extend BitSet with @traits.Collection::{len}

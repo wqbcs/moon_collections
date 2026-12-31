@@ -1,17 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub struct Diff[T] {
   added : Array[T]
   removed : Array[T]
   modified : Array[(T, T)]
-} derive(Debug, Eq)
-
-///|
-pub fn[T] Diff::new() -> Diff[T] {
-  { added: [], removed: [], modified: [] }
 }
 
 ///|
-pub fn diff_sets(old : Array[Int], new : Array[Int]) -> Diff[Int] {
+pub fn[T] Diff::new() -> Diff[T] {
+  { added: [], removed: [], modified: [], }
+}
+
+///|
+pub fn diff_sets(old : Array[Int32], new : Array[Int32]) -> Diff[Int32] {
   let result = Diff::new()
   // Build a set of indices present in old for O(1) lookup
   let old_set = @indexmap.IndexSet::new()
@@ -54,25 +55,27 @@ pub fn[T] Diff::is_empty(self : Diff[T]) -> Bool {
 }
 
 ///|
-pub fn[T] Diff::total_changes(self : Diff[T]) -> Int {
+pub fn[T] Diff::total_changes(self : Diff[T]) -> Int32 {
   self.added.length() + self.removed.length() + self.modified.length()
 }
 
 ///|
+#derive(Debug, Eq)
 pub enum EditOp {
   Keep
   Insert
   Delete
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct SequenceDiff {
   ops : Array[EditOp]
-  distance : Int
-} derive(Debug, Eq)
+  distance : Int32
+}
 
 ///|
-pub fn lcs_length(old : Array[Int], new : Array[Int]) -> Int {
+pub fn lcs_length(old : Array[Int32], new : Array[Int32]) -> Int32 {
   let m = old.length()
   let n = new.length()
   let dp = Array::make((m + 1) * (n + 1), 0)
@@ -95,7 +98,7 @@ pub fn lcs_length(old : Array[Int], new : Array[Int]) -> Int {
 }
 
 ///|
-pub fn edit_distance(old : Array[Int], new : Array[Int]) -> Int {
+pub fn edit_distance(old : Array[Int32], new : Array[Int32]) -> Int32 {
   let m = old.length()
   let n = new.length()
   let dp = Array::make((m + 1) * (n + 1), 0)
@@ -130,7 +133,7 @@ pub fn edit_distance(old : Array[Int], new : Array[Int]) -> Int {
 }
 
 ///|
-pub fn diff_sequences(old : Array[Int], new : Array[Int]) -> SequenceDiff {
+pub fn diff_sequences(old : Array[Int32], new : Array[Int32]) -> SequenceDiff {
   let m = old.length()
   let n = new.length()
   let dp = Array::make((m + 1) * (n + 1), 0)
@@ -193,5 +196,5 @@ pub fn diff_sequences(old : Array[Int], new : Array[Int]) -> SequenceDiff {
     reversed.push(ops[k])
     k = k - 1
   }
-  { ops: reversed, distance: dp[m * (n + 1) + n] }
+  { ops: reversed, distance: dp[m * (n + 1) + n], }
 }

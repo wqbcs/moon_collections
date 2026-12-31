@@ -1,9 +1,9 @@
 ///|
 pub struct DisjointSet {
-  parent : Array[Int]
-  rank : Array[Int]
-  size : Array[Int]
-  mut count : Int
+  parent : Array[Int32]
+  rank : Array[Int32]
+  size : Array[Int32]
+  mut count : Int32
   mut fp_cache : UInt64
   mut fp_dirty : Bool
 }
@@ -11,19 +11,19 @@ pub struct DisjointSet {
 ///|
 pub impl Debug for DisjointSet with fn to_repr(self) -> Repr {
   Repr::ctor("DisjointSet", [
-    (Some("parent"), to_repr(self.parent)),
-    (Some("rank"), to_repr(self.rank)),
-    (Some("count"), to_repr(self.count)),
+    (Some("parent"), Repr(self.parent)),
+    (Some("rank"), Repr(self.rank)),
+    (Some("count"), Repr(self.count)),
   ])
 }
 
 ///|
-pub fn DisjointSet::new(size : Int) -> DisjointSet {
+pub fn DisjointSet::new(size : Int32) -> DisjointSet {
   let n = if size <= 0 { 0 } else { size }
-  let parent = Array::makei(n, fn(i : Int) -> Int { i })
+  let parent = Array::makei(n, fn(i : Int32) -> Int32 { i })
   let rank = Array::make(n, 0)
   let sizes = Array::make(n, 1)
-  { parent, rank, size: sizes, count: n, fp_cache: 0UL, fp_dirty: true }
+  { parent, rank, size: sizes, count: n, fp_cache: 0UL, fp_dirty: true, }
 }
 
 ///|
@@ -41,8 +41,8 @@ pub fn DisjointSet::clear(self : DisjointSet) -> Unit {
 
 ///|
 pub fn DisjointSet::from_array(
-  size : Int,
-  pairs : Array[(Int, Int)],
+  size : Int32,
+  pairs : Array[(Int32, Int32)],
 ) -> DisjointSet {
   let ds = DisjointSet::new(size)
   let mut i = 0
@@ -54,7 +54,7 @@ pub fn DisjointSet::from_array(
 }
 
 ///|
-pub fn DisjointSet::find(self : DisjointSet, x : Int) -> Int {
+pub fn DisjointSet::find(self : DisjointSet, x : Int32) -> Int32 {
   if x < 0 || x >= self.parent.length() {
     return -1
   }
@@ -65,7 +65,7 @@ pub fn DisjointSet::find(self : DisjointSet, x : Int) -> Int {
 }
 
 ///|
-pub fn DisjointSet::union(self : DisjointSet, x : Int, y : Int) -> Bool {
+pub fn DisjointSet::union(self : DisjointSet, x : Int32, y : Int32) -> Bool {
   let rx = DisjointSet::find(self, x)
   let ry = DisjointSet::find(self, y)
   if rx == -1 || ry == -1 {
@@ -91,24 +91,24 @@ pub fn DisjointSet::union(self : DisjointSet, x : Int, y : Int) -> Bool {
 }
 
 ///|
-pub fn DisjointSet::connected(self : DisjointSet, x : Int, y : Int) -> Bool {
+pub fn DisjointSet::connected(self : DisjointSet, x : Int32, y : Int32) -> Bool {
   let rx = DisjointSet::find(self, x)
   let ry = DisjointSet::find(self, y)
   rx != -1 && ry != -1 && rx == ry
 }
 
 ///|
-pub fn DisjointSet::component_count(self : DisjointSet) -> Int {
+pub fn DisjointSet::component_count(self : DisjointSet) -> Int32 {
   self.count
 }
 
 ///|
-pub fn DisjointSet::size(self : DisjointSet) -> Int {
+pub fn DisjointSet::size(self : DisjointSet) -> Int32 {
   self.parent.length()
 }
 
 ///|
-pub fn DisjointSet::component_size(self : DisjointSet, x : Int) -> Int {
+pub fn DisjointSet::component_size(self : DisjointSet, x : Int32) -> Int32 {
   let root = DisjointSet::find(self, x)
   if root == -1 {
     return 0
@@ -117,7 +117,7 @@ pub fn DisjointSet::component_size(self : DisjointSet, x : Int) -> Int {
 }
 
 ///|
-pub fn DisjointSet::len(self : DisjointSet) -> Int {
+pub fn DisjointSet::len(self : DisjointSet) -> Int32 {
   self.parent.length()
 }
 
@@ -127,7 +127,7 @@ pub fn DisjointSet::is_empty(self : DisjointSet) -> Bool {
 }
 
 ///|
-pub impl @traits.Collection for DisjointSet with fn len(self) -> Int {
+pub impl @traits.Collection for DisjointSet with fn len(self) -> Int32 {
   self.parent.length()
 }
 
@@ -171,7 +171,7 @@ fn DisjointSet::canonicalize_roots(self : DisjointSet) -> Unit {
   // regardless of the union sequence that created them.
   let n = self.parent.length()
   // Find the minimum element for each component root
-  let min_in_comp : Array[Int] = Array::makei(n, fn(i) -> Int { i })
+  let min_in_comp : Array[Int32] = Array::makei(n, fn(i) -> Int32 { i })
   let mut i = 0
   while i < n {
     let root = self.parent[i]
@@ -256,7 +256,7 @@ pub impl @traits.Deterministic for DisjointSet with fn ordered_eq(self, other) -
 }
 
 ///|
-pub fn DisjointSet::all_components(self : DisjointSet) -> Array[Array[Int]] {
+pub fn DisjointSet::all_components(self : DisjointSet) -> Array[Array[Int32]] {
   let n = self.parent.length()
   // First pass: compute root for all elements (with path compression)
   let mut i = 0
@@ -265,7 +265,7 @@ pub fn DisjointSet::all_components(self : DisjointSet) -> Array[Array[Int]] {
     i = i + 1
   }
   // Build root→index map: first count elements per root
-  let root_count : Array[Int] = Array::make(n, 0)
+  let root_count : Array[Int32] = Array::make(n, 0)
   i = 0
   while i < n {
     let r = self.parent[i]
@@ -273,7 +273,7 @@ pub fn DisjointSet::all_components(self : DisjointSet) -> Array[Array[Int]] {
     i = i + 1
   }
   // Allocate result arrays
-  let root_components : Array[Array[Int]] = Array::make(n, [])
+  let root_components : Array[Array[Int32]] = Array::make(n, [])
   i = 0
   while i < n {
     if root_count[i] > 0 {
@@ -282,7 +282,7 @@ pub fn DisjointSet::all_components(self : DisjointSet) -> Array[Array[Int]] {
     i = i + 1
   }
   // Track fill position per root
-  let fill_pos : Array[Int] = Array::make(n, 0)
+  let fill_pos : Array[Int32] = Array::make(n, 0)
   i = 0
   while i < n {
     let r = self.parent[i]
@@ -292,7 +292,7 @@ pub fn DisjointSet::all_components(self : DisjointSet) -> Array[Array[Int]] {
     i = i + 1
   }
   // Collect non-empty components
-  let result : Array[Array[Int]] = []
+  let result : Array[Array[Int32]] = []
   i = 0
   while i < n {
     if root_count[i] > 0 {
@@ -306,13 +306,13 @@ pub fn DisjointSet::all_components(self : DisjointSet) -> Array[Array[Int]] {
 ///|
 pub fn DisjointSet::component_elements(
   self : DisjointSet,
-  x : Int,
-) -> Array[Int] {
+  x : Int32,
+) -> Array[Int32] {
   let root = DisjointSet::find(self, x)
   if root == -1 {
     return []
   }
-  let result : Array[Int] = []
+  let result : Array[Int32] = []
   let mut i = 0
   while i < self.parent.length() {
     if DisjointSet::find(self, i) == root {
@@ -322,3 +322,6 @@ pub fn DisjointSet::component_elements(
   }
   result
 }
+
+///|
+pub extend DisjointSet with @traits.Deterministic::{fingerprint, ordered_eq}

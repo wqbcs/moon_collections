@@ -1,10 +1,10 @@
 ///|
 pub struct SparseSet[V] {
-  sparse : Array[Int]
-  dense : Array[Int]
+  sparse : Array[Int32]
+  dense : Array[Int32]
   values : Array[V?]
-  mut count : Int
-  capacity : Int
+  mut count : Int32
+  capacity : Int32
   mut fp_cache : UInt64
   mut fp_dirty : Bool
 }
@@ -12,15 +12,15 @@ pub struct SparseSet[V] {
 ///|
 pub impl[V : Debug] Debug for SparseSet[V] with fn to_repr(self) -> Repr {
   Repr::ctor("SparseSet", [
-    (Some("dense"), to_repr(self.dense)),
-    (Some("values"), to_repr(self.values)),
-    (Some("count"), to_repr(self.count)),
-    (Some("capacity"), to_repr(self.capacity)),
+    (Some("dense"), Repr(self.dense)),
+    (Some("values"), Repr(self.values)),
+    (Some("count"), Repr(self.count)),
+    (Some("capacity"), Repr(self.capacity)),
   ])
 }
 
 ///|
-pub fn[V] SparseSet::new(capacity : Int) -> SparseSet[V] {
+pub fn[V] SparseSet::new(capacity : Int32) -> SparseSet[V] {
   let cap = if capacity <= 0 { 1 } else { capacity }
   {
     sparse: Array::make(cap, -1),
@@ -34,12 +34,12 @@ pub fn[V] SparseSet::new(capacity : Int) -> SparseSet[V] {
 }
 
 ///|
-pub fn[V] SparseSet::capacity(self : SparseSet[V]) -> Int {
+pub fn[V] SparseSet::capacity(self : SparseSet[V]) -> Int32 {
   self.capacity
 }
 
 ///|
-pub fn[V] SparseSet::len(self : SparseSet[V]) -> Int {
+pub fn[V] SparseSet::len(self : SparseSet[V]) -> Int32 {
   self.count
 }
 
@@ -49,7 +49,7 @@ pub fn[V] SparseSet::is_empty(self : SparseSet[V]) -> Bool {
 }
 
 ///|
-pub fn[V] SparseSet::contains(self : SparseSet[V], key : Int) -> Bool {
+pub fn[V] SparseSet::contains(self : SparseSet[V], key : Int32) -> Bool {
   if key < 0 || key >= self.capacity {
     return false
   }
@@ -58,7 +58,7 @@ pub fn[V] SparseSet::contains(self : SparseSet[V], key : Int) -> Bool {
 }
 
 ///|
-pub fn[V] SparseSet::get(self : SparseSet[V], key : Int) -> V? {
+pub fn[V] SparseSet::get(self : SparseSet[V], key : Int32) -> V? {
   if key < 0 || key >= self.capacity {
     return None
   }
@@ -71,7 +71,7 @@ pub fn[V] SparseSet::get(self : SparseSet[V], key : Int) -> V? {
 }
 
 ///|
-pub fn[V] SparseSet::insert(self : SparseSet[V], key : Int, value : V) -> V? {
+pub fn[V] SparseSet::insert(self : SparseSet[V], key : Int32, value : V) -> V? {
   if key < 0 || key >= self.capacity {
     return None
   }
@@ -92,7 +92,7 @@ pub fn[V] SparseSet::insert(self : SparseSet[V], key : Int, value : V) -> V? {
 }
 
 ///|
-pub fn[V] SparseSet::remove(self : SparseSet[V], key : Int) -> V? {
+pub fn[V] SparseSet::remove(self : SparseSet[V], key : Int32) -> V? {
   if key < 0 || key >= self.capacity {
     return None
   }
@@ -128,7 +128,7 @@ pub fn[V] SparseSet::clear(self : SparseSet[V]) -> Unit {
 }
 
 ///|
-pub fn[V] SparseSet::each(self : SparseSet[V], f : (Int, V) -> Unit) -> Unit {
+pub fn[V] SparseSet::each(self : SparseSet[V], f : (Int32, V) -> Unit) -> Unit {
   let mut i = 0
   while i < self.count {
     match self.values[i] {
@@ -140,8 +140,8 @@ pub fn[V] SparseSet::each(self : SparseSet[V], f : (Int, V) -> Unit) -> Unit {
 }
 
 ///|
-pub fn[V] SparseSet::iter(self : SparseSet[V]) -> Iter[(Int, V)] {
-  let result : Array[(Int, V)] = []
+pub fn[V] SparseSet::iter(self : SparseSet[V]) -> Iter[(Int32, V)] {
+  let result : Array[(Int32, V)] = []
   let mut i = 0
   while i < self.count {
     match self.values[i] {
@@ -154,8 +154,8 @@ pub fn[V] SparseSet::iter(self : SparseSet[V]) -> Iter[(Int, V)] {
 }
 
 ///|
-pub fn[V] SparseSet::keys_array(self : SparseSet[V]) -> Array[Int] {
-  let result : Array[Int] = []
+pub fn[V] SparseSet::keys_array(self : SparseSet[V]) -> Array[Int32] {
+  let result : Array[Int32] = []
   let mut i = 0
   while i < self.count {
     result.push(self.dense[i])
@@ -181,7 +181,7 @@ pub fn[V] SparseSet::values_array(self : SparseSet[V]) -> Array[V] {
 ///|
 pub fn[V : Eq] SparseSet::value_eq(
   self : SparseSet[V],
-  key : Int,
+  key : Int32,
   value : V,
 ) -> Bool {
   match SparseSet::get(self, key) {
@@ -191,7 +191,7 @@ pub fn[V : Eq] SparseSet::value_eq(
 }
 
 ///|
-pub impl[V] @traits.Collection for SparseSet[V] with fn len(self) -> Int {
+pub impl[V] @traits.Collection for SparseSet[V] with fn len(self) -> Int32 {
   self.count
 }
 
@@ -214,7 +214,7 @@ pub impl[V : Hash + Eq] @traits.Deterministic for SparseSet[V] with fn fingerpri
   while i < self.count {
     h = @fp.fnv1a_hash_int(self.dense[i], h)
     match self.values[i] {
-      Some(v) => h = @fp.fnv1a_hash_int(v.hash(), h)
+      Some(v) => h = @fp.fnv1a_hash_int(Hash::hash(v), h)
       None => h = @fp.fnv1a_hash_int(0, h)
     }
     i = i + 1
@@ -250,8 +250,8 @@ pub impl[V : Hash + Eq] @traits.Deterministic for SparseSet[V] with fn ordered_e
 
 ///|
 pub fn[V] SparseSet::from_array(
-  capacity : Int,
-  pairs : Array[(Int, V)],
+  capacity : Int32,
+  pairs : Array[(Int32, V)],
 ) -> SparseSet[V] {
   let ss = SparseSet::new(capacity)
   let mut i = 0
@@ -263,7 +263,10 @@ pub fn[V] SparseSet::from_array(
 }
 
 ///|
-pub fn[V] SparseSet::each_index(self : SparseSet[V], f : (Int) -> Unit) -> Unit {
+pub fn[V] SparseSet::each_index(
+  self : SparseSet[V],
+  f : (Int32) -> Unit,
+) -> Unit {
   let mut i = 0
   while i < self.count {
     f(self.dense[i])
@@ -290,7 +293,7 @@ pub fn[V : Eq] SparseSet::contains_value(
 ///|
 pub fn[V] SparseSet::update(
   self : SparseSet[V],
-  key : Int,
+  key : Int32,
   f : (V) -> V,
 ) -> Bool {
   if key < 0 || key >= self.capacity {
@@ -310,3 +313,6 @@ pub fn[V] SparseSet::update(
     false
   }
 }
+
+///|
+pub extend SparseSet with @traits.Deterministic::{fingerprint, ordered_eq}
