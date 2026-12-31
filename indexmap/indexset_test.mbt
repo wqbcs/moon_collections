@@ -170,3 +170,38 @@ test "indexset_single_element" {
   assert_true(s.contains(42))
   assert_true(!s.contains(43))
 }
+
+///|
+test "indexset_get_index_and_iter" {
+  let s = @indexmap.IndexSet::from_array(["a", "b", "c"])
+  assert_true(s.get_index(0) == Some("a"))
+  assert_true(s.get_index(2) == Some("c"))
+  assert_true(s.get_index(99) == None)
+  assert_true(s.get_index(-1) == None)
+  assert_true(s.keys().to_array() == ["a", "b", "c"])
+  assert_true(s.iter().to_array() == ["a", "b", "c"])
+  assert_true(s.rev_iter().to_array() == ["c", "b", "a"])
+}
+
+///|
+test "indexset_clear_retain_extend" {
+  let s = @indexmap.IndexSet::from_array([1, 2, 3, 4])
+  s.retain(fn(k : Int32) { k % 2 == 0 })
+  assert_true(s.to_array() == [2, 4])
+  s.extend_([5, 6])
+  assert_true(s.len() == 4)
+  assert_true(s.contains(5) && s.contains(6))
+  s.clear()
+  assert_true(s.is_empty())
+  assert_true(s.len() == 0)
+}
+
+///|
+test "indexset_equality_and_shift_remove_missing" {
+  let s1 = @indexmap.IndexSet::from_array([1, 2, 3])
+  let s2 = @indexmap.IndexSet::from_array([1, 2, 3])
+  let s3 = @indexmap.IndexSet::from_array([1, 2])
+  assert_true(s1 == s2)
+  assert_true(s1 != s3)
+  assert_true(!s1.shift_remove(99))
+}

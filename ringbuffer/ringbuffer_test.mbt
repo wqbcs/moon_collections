@@ -305,3 +305,78 @@ test "ringbuffer_find_last" {
   assert_true(rb.find_last(3) == Some(2))
   assert_true(rb.find_last(99) == None)
 }
+
+///|
+test "ringbuffer_pop_empty_returns_none" {
+  let rb : @ringbuffer.RingBuffer[Int32] = @ringbuffer.RingBuffer::new(4)
+  assert_true(rb.pop_front() == None)
+  assert_true(rb.pop_back() == None)
+}
+
+///|
+test "ringbuffer_push_front_evicts_back_when_full" {
+  let rb = @ringbuffer.RingBuffer::new(3)
+  ignore(rb.push_back(1))
+  ignore(rb.push_back(2))
+  ignore(rb.push_back(3))
+  let evicted = rb.push_front(0)
+  assert_true(evicted == Some(3))
+  assert_true(rb.to_array() == [0, 1, 2])
+}
+
+///|
+test "ringbuffer_set_out_of_bounds" {
+  let rb = @ringbuffer.RingBuffer::from_array([10, 20])
+  assert_true(!rb.set(-1, 99))
+  assert_true(!rb.set(5, 99))
+  assert_true(rb.get(0) == Some(10))
+  assert_true(rb.get(1) == Some(20))
+}
+
+///|
+test "ringbuffer_drain_partial_and_full" {
+  let rb = @ringbuffer.RingBuffer::from_array([1, 2, 3, 4, 5])
+  assert_true(rb.drain(2) == [1, 2])
+  assert_true(rb.to_array() == [3, 4, 5])
+  assert_true(rb.drain(10) == [3, 4, 5])
+  assert_true(rb.is_empty())
+}
+
+///|
+test "ringbuffer_remove_first_missing" {
+  let rb = @ringbuffer.RingBuffer::from_array([1, 2, 3])
+  assert_true(!rb.remove_first(99))
+  assert_true(rb.len() == 3)
+}
+
+///|
+test "ringbuffer_is_full" {
+  let rb = @ringbuffer.RingBuffer::new(3)
+  ignore(rb.push_back(1))
+  ignore(rb.push_back(2))
+  assert_true(!rb.is_full())
+  ignore(rb.push_back(3))
+  assert_true(rb.is_full())
+}
+
+///|
+test "ringbuffer_clear" {
+  let rb = @ringbuffer.RingBuffer::from_array([1, 2, 3, 4])
+  rb.clear()
+  assert_true(rb.is_empty())
+  assert_true(rb.len() == 0)
+  assert_true(rb.front() == None)
+}
+
+///|
+test "ringbuffer_rotate_single_and_zero_step" {
+  let single = @ringbuffer.RingBuffer::from_array([42])
+  single.rotate_left(1)
+  single.rotate_right(1)
+  assert_true(single.to_array() == [42])
+  let rb = @ringbuffer.RingBuffer::from_array([1, 2, 3])
+  rb.rotate_left(3)
+  assert_true(rb.to_array() == [1, 2, 3])
+  rb.rotate_right(3)
+  assert_true(rb.to_array() == [1, 2, 3])
+}

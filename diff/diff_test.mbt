@@ -72,3 +72,17 @@ test "diff_sequences_basic" {
   assert_true(sd.distance == 2)
   assert_true(sd.ops.length() >= 3)
 }
+
+///|
+test "diff_sequences_all_insert" {
+  let sd = @diff.diff_sequences([], [1, 2])
+  assert_true(sd.distance == 2)
+  assert_true(sd.ops.length() == 2)
+}
+
+///|
+test "diff_sequences_all_delete" {
+  let sd = @diff.diff_sequences([1, 2], [])
+  assert_true(sd.distance == 2)
+  assert_true(sd.ops.length() == 2)
+}

@@ -129,3 +129,43 @@ test "fnv1a_rolling_vs_batch" {
   rf.reset()
   assert_true(rf.hash() == @fingerprint.fnv_offset_basis)
 }
+
+///|
+test "fingerprint_bytes_deterministic" {
+  let b1 = @fingerprint.fingerprint_bytes([1, 2, 3])
+  let b2 = @fingerprint.fingerprint_bytes([1, 2, 3])
+  assert_true(b1 == b2)
+  assert_true(
+    @fingerprint.fingerprint_bytes([]) == @fingerprint.fnv_offset_basis,
+  )
+}
+
+///|
+test "rolling_update_byte_matches_batch" {
+  let rf = @fingerprint.RollingFingerprint::new()
+  rf.update_byte(1)
+  rf.update_byte(2)
+  rf.update_byte(3)
+  assert_true(rf.hash() == @fingerprint.fingerprint_bytes([1, 2, 3]))
+  assert_true(rf.count() == 3)
+}
+
+///|
+test "rolling_update_uint64_matches_batch" {
+  let rf = @fingerprint.RollingFingerprint::new()
+  rf.update_uint64(0xDEADUL)
+  assert_true(rf.hash() == @fingerprint.fingerprint_uint64s([0xDEADUL]))
+  assert_true(rf.count() == 1)
+}
+
+///|
+test "rolling_from_hash_reconstruct" {
+  let rf = @fingerprint.RollingFingerprint::new()
+  rf.update_int(7)
+  let rebuilt = @fingerprint.RollingFingerprint::from_hash(
+    rf.hash(),
+    rf.count(),
+  )
+  assert_true(rebuilt.hash() == rf.hash())
+  assert_true(rebuilt.count() == rf.count())
+}

@@ -150,3 +150,49 @@ test "sparseset_each_index" {
   assert_true(indices[1] == 1)
   assert_true(indices[2] == 2)
 }
+
+///|
+test "sparseset_out_of_bounds_and_negative_keys" {
+  // WASM safety: keys below 0 or at/above capacity must return None/false, never trap.
+  let ss = @sparseset.SparseSet::new(10)
+  ignore(ss.insert(3, "three"))
+  for k in [-1, 10, 99] {
+    assert_true(!ss.contains(k))
+    assert_true(ss.get(k) == None)
+    assert_true(ss.insert(k, "x") == None)
+    assert_true(ss.remove(k) == None)
+    assert_true(!ss.update(k, fn(v : String) -> String { v }))
+  }
+  assert_true(ss.len() == 1)
+}
+
+///|
+test "sparseset_remove_missing_key" {
+  let ss = @sparseset.SparseSet::new(10)
+  ignore(ss.insert(1, "a"))
+  assert_true(ss.remove(99) == None) // out of capacity
+  assert_true(ss.remove(5) == None) // in capacity but unoccupied slot
+  assert_true(ss.len() == 1)
+}
+
+///|
+test "sparseset_from_array" {
+  let ss = @sparseset.SparseSet::from_array(10, [(1, "a"), (2, "b"), (3, "c")])
+  assert_true(ss.len() == 3)
+  assert_true(ss.get(1) == Some("a"))
+  assert_true(ss.get(2) == Some("b"))
+  assert_true(ss.get(3) == Some("c"))
+  assert_true(ss.capacity() == 10)
+}
+
+///|
+test "sparseset_keys_and_values_array" {
+  let ss = @sparseset.SparseSet::from_array(10, [(1, "a"), (3, "c"), (2, "b")])
+  let keys = ss.keys_array()
+  let values = ss.values_array()
+  assert_true(keys.length() == 3)
+  assert_true(values.length() == 3)
+  for i in 0..<3 {
+    assert_true(ss.value_eq(keys[i], values[i]))
+  }
+}

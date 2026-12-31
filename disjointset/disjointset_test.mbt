@@ -176,3 +176,29 @@ test "disjointset_logical_equivalence" {
   assert_true(ds1.fingerprint() == ds2.fingerprint())
   assert_true(ds1.ordered_eq(ds2))
 }
+
+///|
+test "disjointset_out_of_bounds" {
+  let ds = @disjointset.DisjointSet::new(4)
+  assert_true(ds.find(99) == -1)
+  assert_true(ds.find(-1) == -1)
+  assert_true(!ds.union(0, 99))
+  assert_true(!ds.union(-1, 2))
+  assert_true(ds.component_size(99) == 0)
+  assert_true(ds.component_size(-1) == 0)
+}
+
+///|
+test "disjointset_ordered_eq_different_size" {
+  let a = @disjointset.DisjointSet::new(4)
+  let b = @disjointset.DisjointSet::new(5)
+  assert_true(!a.ordered_eq(b))
+}
+
+///|
+test "disjointset_ordered_eq_different_components" {
+  let a = @disjointset.DisjointSet::new(4)
+  ignore(a.union(0, 1))
+  let b = @disjointset.DisjointSet::new(4)
+  assert_true(!a.ordered_eq(b))
+}

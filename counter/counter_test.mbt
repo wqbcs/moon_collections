@@ -257,3 +257,51 @@ test "counter_from_array_with_weight_zero" {
   assert_true(c.get("a") == 5)
   assert_true(!c.contains("b"))
 }
+
+///|
+test "counter_subtract_missing_key" {
+  let c = @counter.Counter::from_array(["a", "a"])
+  c.subtract("missing")
+  assert_true(c.get("a") == 2)
+}
+
+///|
+test "counter_remove_missing_returns_zero" {
+  let c = @counter.Counter::from_array(["a", "a"])
+  assert_true(c.remove("missing") == 0)
+  assert_true(c.len() == 1)
+}
+
+///|
+test "counter_clear" {
+  let c = @counter.Counter::from_array(["a", "b", "a"])
+  c.clear()
+  assert_true(c.is_empty())
+  assert_true(c.total() == 0)
+}
+
+///|
+test "counter_max_min_count" {
+  let empty : @counter.Counter[String] = @counter.Counter::new()
+  assert_true(empty.max_count() == 0)
+  assert_true(empty.min_count() == 0)
+  let c = @counter.Counter::from_array(["a", "a", "a", "b", "b", "c"])
+  assert_true(c.max_count() == 3)
+  assert_true(c.min_count() == 1)
+}
+
+///|
+test "counter_keys_array" {
+  let c = @counter.Counter::from_array(["a", "b", "a"])
+  let keys = c.keys_array()
+  assert_true(keys.length() == 2)
+}
+
+///|
+test "counter_keys_and_iter" {
+  let c = @counter.Counter::from_array(["a", "b", "a"])
+  let keys = c.keys().to_array()
+  assert_true(keys.length() == 2)
+  let items = c.iter().to_array()
+  assert_true(items.length() == 2)
+}

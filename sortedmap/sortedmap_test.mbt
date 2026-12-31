@@ -222,3 +222,53 @@ test "sortedmap_get_or_insert_with" {
   let v2 = m.get_or_insert_with(1, fn() -> Int32 { 99 })
   assert_true(v2 == 42)
 }
+
+///|
+test "sortedmap_insert_overwrite" {
+  let m = @sortedmap.SortedMap::from_array([(1, "a"), (2, "b")])
+  assert_true(m.insert(2, "B") == Some("b"))
+  assert_true(m.get(2) == Some("B"))
+  assert_true(m.len() == 2)
+}
+
+///|
+test "sortedmap_remove_missing" {
+  let m = @sortedmap.SortedMap::from_array([(1, "a")])
+  assert_true(m.remove(99) == None)
+  assert_true(m.len() == 1)
+}
+
+///|
+test "sortedmap_range_empty_and_reversed" {
+  let empty : @sortedmap.SortedMap[Int32, String] = @sortedmap.SortedMap::new()
+  assert_true(empty.range(1, 10) == [])
+  let m = @sortedmap.SortedMap::from_array([(1, "a"), (3, "c"), (5, "e")])
+  assert_true(m.range(5, 1) == [])
+  assert_true(m.range(10, 20) == [])
+}
+
+///|
+test "sortedmap_lower_bound_beyond_end" {
+  let m = @sortedmap.SortedMap::from_array([(1, "a"), (3, "c")])
+  assert_true(m.lower_bound(99) == None)
+}
+
+///|
+test "sortedmap_range_breaks_after_to" {
+  let m = @sortedmap.SortedMap::from_array([
+    (1, "a"),
+    (3, "c"),
+    (5, "e"),
+    (7, "g"),
+  ])
+  let r = m.range(2, 5)
+  assert_true(r == [(3, "c"), (5, "e")])
+}
+
+///|
+test "sortedmap_merge_asymmetric" {
+  let m1 = @sortedmap.SortedMap::from_array([(3, 30), (4, 40)])
+  let m2 = @sortedmap.SortedMap::from_array([(1, 1), (2, 2)])
+  let merged = m1.merge(m2, fn(a : Int32, b : Int32) -> Int32 { a + b })
+  assert_true(merged.to_array() == [(1, 1), (2, 2), (3, 30), (4, 40)])
+}

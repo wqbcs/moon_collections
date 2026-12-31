@@ -495,3 +495,89 @@ test "indexmap_empty_fingerprint" {
   let cached = m.fingerprint()
   assert_true(cached == @fp.fnv_offset_basis)
 }
+
+///|
+test "indexmap_swap_remove_by_key" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2), ("c", 3)])
+  assert_true(m.swap_remove("b") == Some(2))
+  assert_true(!m.contains("b"))
+  assert_true(m.to_array() == [("a", 1), ("c", 3)])
+  assert_true(m.swap_remove("missing") == None)
+}
+
+///|
+test "indexmap_swap_remove_index" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2), ("c", 3)])
+  assert_true(m.swap_remove_index(1) == Some(("b", 2)))
+  assert_true(m.to_array() == [("a", 1), ("c", 3)])
+  assert_true(m.swap_remove_index(99) == None)
+}
+
+///|
+test "indexmap_shift_remove_index" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2), ("c", 3)])
+  assert_true(m.shift_remove_index(1) == Some(("b", 2)))
+  assert_true(m.to_array() == [("a", 1), ("c", 3)])
+  assert_true(m.get_index_of("c") == Some(1))
+  assert_true(m.shift_remove_index(-1) == None)
+}
+
+///|
+test "indexmap_merge" {
+  let m1 = @indexmap.IndexMap::from_array([("a", 1), ("b", 2)])
+  let m2 = @indexmap.IndexMap::from_array([("b", 10), ("c", 3)])
+  let merged = m1.merge(m2, fn(x : Int32, y : Int32) -> Int32 { x + y })
+  assert_true(merged.to_array() == [("a", 1), ("b", 12), ("c", 3)])
+}
+
+///|
+test "indexmap_map_values" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2)])
+  let doubled = m.map_values(fn(v : Int32) -> Int32 { v * 10 })
+  assert_true(doubled.to_array() == [("a", 10), ("b", 20)])
+}
+
+///|
+test "indexmap_retain_keys" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2), ("c", 3)])
+  m.retain_keys(fn(k : String) -> Bool { k == "a" || k == "c" })
+  assert_true(m.to_array() == [("a", 1), ("c", 3)])
+}
+
+///|
+test "indexmap_key_value_at_bounds" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2), ("c", 3)])
+  assert_true(m.get_key_at(0) == Some("a"))
+  assert_true(m.get_key_at(2) == Some("c"))
+  assert_true(m.get_key_at(99) == None)
+  assert_true(m.get_key_at(-1) == None)
+  assert_true(m.get_value_at(0) == Some(1))
+  assert_true(m.get_value_at(2) == Some(3))
+  assert_true(m.get_value_at(99) == None)
+  assert_true(m.get_value_at(-1) == None)
+}
+
+///|
+test "indexmap_at_missing" {
+  let m = @indexmap.IndexMap::from_array([("a", 1)])
+  assert_true(m.at("zzz") == None)
+}
+
+///|
+test "indexmap_move_front_back_same_and_missing" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2), ("c", 3)])
+  // c already last; move_to_back on the last element returns true
+  assert_true(m.move_to_back("c"))
+  // a already first; move_to_front on the first element returns true
+  assert_true(m.move_to_front("a"))
+  // Missing keys return false
+  assert_true(!m.move_to_front("z"))
+  assert_true(!m.move_to_back("z"))
+}
+
+///|
+test "indexmap_remove_entry_missing" {
+  let m = @indexmap.IndexMap::from_array([("a", 1), ("b", 2)])
+  assert_true(m.remove_entry("zzz") == None)
+  assert_true(m.len() == 2)
+}

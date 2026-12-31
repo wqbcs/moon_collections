@@ -306,3 +306,39 @@ test "sortedset_factories_and_converters" {
   let ss2 = @moon_collections.to_sorted_set(iset)
   assert_true(ss2.fingerprint() == ss.fingerprint())
 }
+
+///|
+test "root_factories_counter_and_indexset" {
+  let c = @moon_collections.new_counter()
+  c.add("a")
+  c.add("a")
+  c.add("b")
+  assert_true(c.get("a") == 2)
+  assert_true(c.get("b") == 1)
+  let s = @moon_collections.new_index_set()
+  s.insert(1)
+  s.insert(2)
+  assert_true(s.to_array() == [1, 2])
+}
+
+///|
+test "root_fingerprint_facades" {
+  assert_true(
+    @moon_collections.fingerprint_ints([1, 2, 3]) ==
+    @fp.fingerprint_ints([1, 2, 3]),
+  )
+  assert_true(
+    @moon_collections.fingerprint_strings(["a", "b"]) ==
+    @fp.fingerprint_strings(["a", "b"]),
+  )
+}
+
+///|
+test "root_map_converters_roundtrip" {
+  let im = @indexmap.IndexMap::from_array([(3, "c"), (1, "a"), (2, "b")])
+  let sm = @moon_collections.to_sorted_map(im)
+  assert_true(sm.keys_array() == [1, 2, 3])
+  let im2 = @moon_collections.to_index_map(sm)
+  assert_true(im2.keys_array() == [1, 2, 3])
+  assert_true(im2.get(3) == Some("c"))
+}

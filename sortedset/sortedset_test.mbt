@@ -279,3 +279,17 @@ test "sortedset_large_scale" {
   }
   assert_true(ok)
 }
+
+///|
+test "sortedset_symmetric_difference_self_remainder" {
+  let a = @sortedset.SortedSet::from_array([4, 5])
+  let b = @sortedset.SortedSet::from_array([1, 2, 3])
+  assert_true(a.symmetric_difference(b).to_array() == [1, 2, 3, 4, 5])
+}
+
+///|
+test "sortedset_subset_missing_smaller" {
+  let self = @sortedset.SortedSet::from_array([1, 4])
+  let other = @sortedset.SortedSet::from_array([2, 3, 4])
+  assert_true(!self.is_subset(other))
+}

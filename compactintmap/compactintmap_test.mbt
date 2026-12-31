@@ -256,3 +256,54 @@ test "compactintmap_get_or_insert_with" {
   let v2 = m.get_or_insert_with(1, fn() -> Int32 { 99 })
   assert_true(v2 == 42)
 }
+
+///|
+test "compactintmap_clone_independence" {
+  let m = @compactintmap.CompactIntMap::from_array([(1, "a"), (2, "b")])
+  let c = m.clone()
+  ignore(c.remove(1))
+  assert_true(m.get(1) == Some("a"))
+  assert_true(c.get(1) == None)
+}
+
+///|
+test "compactintmap_remove_missing" {
+  let m = @compactintmap.CompactIntMap::from_array([(1, "a")])
+  assert_true(m.remove(99) == None)
+}
+
+///|
+test "compactintmap_min_max_empty" {
+  let empty : @compactintmap.CompactIntMap[String] = @compactintmap.CompactIntMap::new()
+  assert_true(empty.min_key() == None)
+  assert_true(empty.max_key() == None)
+}
+
+///|
+test "compactintmap_floor_ceil_key" {
+  let m = @compactintmap.CompactIntMap::from_array([
+    (1, "a"),
+    (5, "b"),
+    (10, "c"),
+  ])
+  assert_true(m.floor_key(5) == Some(5))
+  assert_true(m.floor_key(4) == Some(1))
+  assert_true(m.floor_key(0) == None)
+  assert_true(m.ceil_key(5) == Some(5))
+  assert_true(m.ceil_key(6) == Some(10))
+  assert_true(m.ceil_key(11) == None)
+  let empty : @compactintmap.CompactIntMap[String] = @compactintmap.CompactIntMap::new()
+  assert_true(empty.floor_key(1) == None)
+  assert_true(empty.ceil_key(1) == None)
+}
+
+///|
+test "compactintmap_keys_values_iter" {
+  let m = @compactintmap.CompactIntMap::from_array([
+    (1, "a"),
+    (2, "b"),
+    (3, "c"),
+  ])
+  assert_true(m.keys().to_array() == [1, 2, 3])
+  assert_true(m.values().to_array() == ["a", "b", "c"])
+}

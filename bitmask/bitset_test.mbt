@@ -581,3 +581,40 @@ test "bitset_truncate_preserves_invariants" {
   bs.clear(63)
   assert_true(bs.last_zero() == Some(63))
 }
+
+///|
+test "bitset_negative_index_safe" {
+  // WASM safety: negative indices must no-op / return false, never trap.
+  let bs = @bitmask.BitSet::new(64)
+  bs.set(-1)
+  bs.clear(-1)
+  bs.toggle(-1)
+  assert_true(!bs.contains(-1))
+  assert_true(bs.is_empty())
+}
+
+///|
+test "bitset_eq_unequal_content" {
+  let bs1 = @bitmask.BitSet::new(64)
+  bs1.set(1)
+  bs1.set(3)
+  let bs2 = @bitmask.BitSet::new(64)
+  bs2.set(2)
+  assert_true(!(bs1 == bs2))
+  let bs3 = @bitmask.BitSet::new(32)
+  bs3.set(1)
+  assert_true(!(bs1 == bs3))
+}
+
+///|
+test "bitflags_set_ops_methods" {
+  let a = @bitmask.BitFlags::from_bits(0b1010UL)
+  let b = @bitmask.BitFlags::from_bits(0b1100UL)
+  assert_true(a.intersects(b))
+  assert_true(a.union(b).bits() == 0b1110UL)
+  assert_true(a.intersect(b).bits() == 0b1000UL)
+  assert_true(a.difference(b).bits() == 0b0010UL)
+  assert_true(a.symmetric_difference(b).bits() == 0b0110UL)
+  assert_true(!a.complement().contains(0b1010UL))
+  assert_true(a.count_ones() == 2)
+}

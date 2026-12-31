@@ -141,3 +141,41 @@ test "defaultmap_values_empty" {
   let vals = m.values().to_array()
   assert_true(vals.length() == 0)
 }
+
+///|
+test "defaultmap_get_existing" {
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { -1 }, [("a", 10)])
+  assert_true(m.get_existing("a") == Some(10))
+  assert_true(m.get_existing("missing") == None)
+}
+
+///|
+test "defaultmap_clear" {
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
+    ("a", 1),
+    ("b", 2),
+  ])
+  m.clear()
+  assert_true(m.is_empty())
+  assert_true(m.get_existing("a") == None)
+}
+
+///|
+test "defaultmap_keys_values_array" {
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
+    ("a", 10),
+    ("b", 20),
+  ])
+  assert_true(m.keys_array().length() == 2)
+  assert_true(m.values_array().length() == 2)
+}
+
+///|
+test "defaultmap_keys_iter" {
+  let m = @defaultmap.DefaultMap::from_array(fn() -> Int32 { 0 }, [
+    ("a", 10),
+    ("b", 20),
+  ])
+  assert_true(m.keys().to_array().length() == 2)
+  assert_true(m.iter().to_array().length() == 2)
+}
