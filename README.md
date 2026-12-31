@@ -349,7 +349,7 @@ moon run cmd/main
 ```moonbit nocheck
 ///|
 pub(open) trait Collection {
-  fn len(Self) -> Int
+  fn len(Self) -> Int32
   fn is_empty(Self) -> Bool
 }
 
@@ -378,7 +378,7 @@ pub(open) trait Deterministic: Collection {
 │   ├── len() / is_empty()                大小
 │   ├── get(key) → V?                     O(1) 访问
 │   ├── contains(key) → Bool              成员判断
-│   ├── get_index_of(key) → Int?          位置查询
+│   ├── get_index_of(key) → Int32?          位置查询
 │   ├── get_index(i) → (K, V)?            按索引访问
 │   ├── first() / last() → (K, V)?        首尾元素
 │   └── has_all(keys) / has_any(keys)     批量查询
@@ -433,7 +433,7 @@ pub(open) trait Deterministic: Collection {
 │   ├── first() / last() → K?
 │   ├── floor(k) / ceil(k) → K?           最大 ≤ k / 最小 ≥ k
 │   ├── get_index(i) → K?                 按下标访问
-│   ├── get_index_of(k) → Int?
+│   ├── get_index_of(k) → Int32?
 │   └── range(from, to) → Array[K]        闭区间
 ├── ✏️ 修改
 │   ├── insert(k) → Bool                  是否新增
@@ -674,7 +674,7 @@ moon_collections/                         🌐 模块名: wqbcs/moon_collections
 │
 ├── cmd/main/                             🎬 可执行演示
 │   ├── main.mbt                          main 函数
-│   └── moon.pkg                          is-main = true
+│   └── moon.pkg                          pkgtype(kind: "executable")
 │
 ├── bin/                                  🛠️ 辅助脚本
 │   └── moon-deny-warn                    fmt/info --deny-warn 包装器
