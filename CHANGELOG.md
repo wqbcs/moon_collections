@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- README metrics refreshed: 5,308 non-blank source lines; per-file line counts synced with the current tree
+- README metrics refreshed: 413 tests, 5,364 non-blank source lines (incl. cmd/main demo); per-file line counts synced with the current tree
 
 ## [0.3.0] - 2026-12-22
 
